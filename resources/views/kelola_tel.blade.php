@@ -68,11 +68,10 @@
             padding: 20px;
             border-radius: 10px;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            height: 100%;
         }
 
         table {
-            width: 100%;
-            border-collapse: collapse;
             text-align: center;
             font-size: 13px;
         }
@@ -142,6 +141,10 @@
             display: none;
             width: 2rem;
             object-fit: cover;
+        }
+
+        .input-serch {
+            width: 80%;
         }
 
         @media screen and (max-width: 768px) {
@@ -268,8 +271,8 @@
             <p class="font-bold text-sm ">BID TIK</p>
         </div>
         <div class="mt-20 navigasi">
+            <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">Panggilan Telepon</a>
             <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Riwayat</a>
-            <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">No Telepon</a>
 
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
@@ -284,7 +287,7 @@
 
         <div class="kelola-head">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo-2">
-            <div class="header title">Kelola Data Telepon</div>
+            <div class="header title">Kelola Data Panggilan</div>
             <a class="profile text-3xl" href="{{ asset('/profile') }}"><i class="bi bi-person"></i></a>
 
         </div>
@@ -292,79 +295,124 @@
         <div class="table-container">
             <div class="top-bar">
                 <button onclick="toggleModal()">Tambah Telepon Prank/Pengaduan</button>
-                <input class="search-input" type="text" placeholder="Search...">
+                <div class="search  relative">
+                    <input type="text" placeholder="Search..." class="pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none  sm:w-1/2 input-serch" />
+                    <span class="absolute icon-search top-2 left-36 text-gray-400"><i class="bi bi-search"></i></span>
+                </div>
+
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>No Laporan</th>
-                        <th>Nomor Telepon</th>
-                        <th>Jumlah Panggilan</th>
-                        <th>Nama Pelapor</th>
-                        <th>Waktu Laporan</th>
-                        <th>Kategori</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>8685956537</td>
-                        <td>0812455568777</td>
-                        <td>5x</td>
-                        <td>Asep</td>
-                        <td>01/04/2025 00:09</td>
-                        <td>Prank</td>
-                        <td>Belum Ditanggapi</td>
-                        <td>
-                            <a href="" class="aksi-icon"><i class="bi bi-trash-fill"></i></a>
+            <div class="overflow-x-auto">
+                <table class="mb-10 min-w-full">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>No Laporan</th>
+                            <th>Nomor Telepon</th>
+                            <th>Jumlah Panggilan</th>
+                            <th>Nama Pelapor</th>
+                            <th>Waktu Laporan</th>
+                            <th>Kategori</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>8685956537</td>
+                            <td>0812455568777</td>
+                            <td>5x</td>
+                            <td>Asep</td>
+                            <td>01/04/2025 00:09</td>
+                            <td>Prank</td>
+                            <td>Belum Ditanggapi</td>
+                            <td class="p-4">
+                                <div class="flex justify-center items-center gap-2">
+                                    <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                    <a href="#" class="text-green-500 hover:text-green-700" title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a href="#" class="text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
+                                        <i class="bi bi-ban"></i>
+                                    </a>
+                                </div>
+                            </td>
+                            <td class="text-red-400">Di Blokir</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>8685956537</td>
+                            <td>0812455568777</td>
+                            <td>4x</td>
+                            <td>Asep</td>
+                            <td>01/04/2025 00:09</td>
+                            <td>Prank</td>
+                            <td>Selesai Ditanggapi</td>
+                            <td class="p-4">
+                                <div class="flex justify-center items-center gap-2">
+                                    <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                    <a href="#" class="text-green-500 hover:text-green-700" title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <div>
+                                        <a href="#" class="bg-gray-600 text-white p-2 rounded-lg hover:bg-gray-700" title="Blokir">Blokir</a>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Belum Blokir</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>0660500537</td>
+                            <td>082345566777</td>
+                            <td>3x</td>
+                            <td>Asep</td>
+                            <td>01/04/2025 00:09</td>
+                            <td>Pengaduan</td>
+                            <td>Selesai Ditanggapi</td>
+                            <td class="p-4">
+                                <div class="flex justify-center items-center gap-2">
+                                    <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                    <a href="#" class="text-green-500 hover:text-green-700" title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a href="#" class="text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
+                                        <i class="bi bi-ban"></i>
+                                    </a>
+                                </div>
+                            </td>
+                            <td class="text-red-400">Di Blokir</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-                            <a href="">
-                                <i class="bi bi-pencil-square text-green-500"></i>
+            <a class="bg-[#7a9bd7] text-white z-0 p-2 rounded-lg relative shadow-lg" href=""><i class="bi bi-upload"></i> Upload Laporan</a>
 
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>8685956537</td>
-                        <td>0812455568777</td>
-                        <td>4x</td>
-                        <td>Asep</td>
-                        <td>01/04/2025 00:09</td>
-                        <td>Prank</td>
-                        <td>Selesai Ditanggapi</td>
-                        <td> <a href="" class="aksi-icon"><i class="bi bi-trash-fill"></i></a>
+            <a href="" class="bg-red-500 px-3 p-2 mx-3 text-white text-center rounded text-sm shadow-lg">
+                <i class="bi bi-filetype-pdf"></i> Unduh Pdf
+            </a>
+            <a href="" class="bg-green-700 px-3 p-2 text-white text-center rounded text-sm shadow-lg">
+                <i class="bi bi-file-spreadsheet-fill"></i> Unduh Excel
+            </a>
 
-                            <a href="">
-                                <i class="bi bi-pencil-square text-green-500"></i>
-
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>0660500537</td>
-                        <td>082345566777</td>
-                        <td>3x</td>
-                        <td>Asep</td>
-                        <td>01/04/2025 00:09</td>
-                        <td>Pengaduan</td>
-                        <td>Selesai Ditanggapi</td>
-                        <td> <a href="" class="aksi-icon"><i class="bi bi-trash-fill"></i></a>
-
-                            <a href="">
-                                <i class="bi bi-pencil-square text-green-500"></i>
-                            </a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <select class="bg-[#809DD9] p-2 outline-none  text-white text-sm mx-2 px-3 rounded">
+                <option>Agustus</option>
+                <option>September</option>
+                <option>Oktober</option>
+            </select>
         </div>
-        <a class="bg-[#7a9bd7] text-white z-0 p-2 rounded-lg relative top-6 shadow-lg" href=""><i class="bi bi-upload"></i> Upload Laporan</a>
+
+
+
 
 
         <!-- Tombol untuk membuka modal -->
@@ -389,6 +437,8 @@
                     <button onclick="toggleModal()" class="bg-white text-[#809DD9] font-semibold px-6 py-2 rounded-lg hover:bg-gray-200">Simpan</button>
                 </div>
             </div>
+
+
         </div>
 
         <!-- Script toggle -->

@@ -230,7 +230,7 @@
         }
 
         @media screen and (max-width: 768px) {
-          
+
 
             .main {
                 margin-left: 0;
@@ -340,8 +340,8 @@
                 <p class="font-bold text-sm ">BID TIK</p>
             </div>
             <div class="mt-20 navigasi">
+                <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">Panggilan Telepon</a>
                 <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Riwayat</a>
-                <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">No Telepon</a>
                 <a href="{{ asset('/logout') }}" class="logout-btn text-center text-decoration-none">Logout</a>
             </div>
         </div>

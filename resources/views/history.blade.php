@@ -63,7 +63,7 @@
             align-items: start;
             justify-content: center;
             padding: 10px;
-           
+
         }
 
         .logo-2 {
@@ -75,7 +75,7 @@
         .table-container {
             overflow-x: auto;
             width: 100%;
-        
+
 
         }
 
@@ -100,7 +100,7 @@
                 height: auto;
             }
 
-            main{
+            main {
                 margin-top: 3rem;
             }
 
@@ -211,8 +211,8 @@
             <p class="font-bold text-sm">BID TIK</p>
         </div>
         <div class="mt-20 navigasi">
+            <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">Panggilan Telepon</a>
             <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Riwayat</a>
-            <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">No Telepon</a>
             <a href="{{ asset('/logout') }}" class="logout-btn text-center text-decoration-none">Logout</a>
         </div>
     </div>
@@ -222,7 +222,7 @@
 
         <div class="kelola-head mt-6">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo-2">
-            <h1 class="text-2xl font-bold text-center text-[#4665A4]">Riwayat Panggilan Prank</h1>
+            <h1 class="text-2xl font-bold text-center text-[#4665A4]">Riwayat Aktivitas</h1>
             <a class="profile text-3xl" href="{{ asset('/profile') }}"><i class="bi bi-person"></i></a>
         </div>
 
