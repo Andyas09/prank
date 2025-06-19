@@ -16,6 +16,7 @@
 
         body {
             margin: 0;
+            background-color: #F8FAFC;
         }
 
         .sidebar {
@@ -82,8 +83,19 @@
             padding: 12px;
         }
 
+        tbody tr:nth-child(odd) {
+            background-color: #f9f9f9;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #ffffff;
+        }
+
+
+
+
         th {
-            background-color: #7a9bd7;
+            background-color: #809DD9;
             color: white;
         }
 
@@ -101,13 +113,7 @@
             margin-bottom: 10px;
         }
 
-        .top-bar button {
-            background-color: #7a9bd7;
-            color: white;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-        }
+
 
         .search-input {
             padding: 8px;
@@ -271,39 +277,122 @@
             <p class="font-bold text-sm ">BID TIK</p>
         </div>
         <div class="mt-20 navigasi">
-            <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">Panggilan Telepon</a>
-            <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Riwayat</a>
+            <div class="relative inline-block text-left mt-6" x-data="{ open: false }">
+                <!-- Button -->
+                <button onclick="toggleDropdownNav()"
+                    class="inline-flex bg-white items-center gap-2 px-5 py-2.5 text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                    Panggilan Telepon
+                    <svg id="dropdown-icon" class="w-4 h-4 transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+
+                <!-- Menu -->
+                <div id="dropdown-menu"
+                    class="absolute z-50 left-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg scale-95 opacity-0 pointer-events-none transform transition-all duration-200 origin-top-left">
+                    <ul class="py-3">
+                        <li>
+                            <a href="{{ asset('/kelola_tel') }}"
+                                class="block px-5 py-2 text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-all rounded-md">
+                                📞 Prank
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ asset('/kelola_tel') }}"
+                                class="block px-5 py-2 text-sm text-gray-700 hover:bg-yellow-100 hover:text-yellow-700 transition-all rounded-md">
+                                📝 Pengaduan
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ asset('/informasi') }}"
+                                class="block px-5 py-2 text-sm text-gray-700 hover:bg-green-100 hover:text-green-700 transition-all rounded-md">
+                                ℹ️ Informasi
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+
+            <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Laporan</a>
 
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="logout-btn text-center text-decoration-none">Logout</button>
             </form>
-
         </div>
-
     </div>
 
     <div class="main-content">
-
         <div class="kelola-head">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo-2">
             <div class="header title">Kelola Data Panggilan</div>
             <a class="profile text-3xl" href="{{ asset('/profile') }}"><i class="bi bi-person"></i></a>
-
         </div>
-
         <div class="table-container">
-            <div class="top-bar">
-                <button onclick="toggleModal()">Tambah Telepon Prank/Pengaduan</button>
-                <div class="search  relative">
-                    <input type="text" placeholder="Search..." class="pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none  sm:w-1/2 input-serch" />
-                    <span class="absolute icon-search top-2 left-36 text-gray-400"><i class="bi bi-search"></i></span>
+            <div class="top-bar w-full px-4 py-2 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
+
+                <!-- Search Input -->
+                <div class="w-full sm:w-1/2 relative">
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                        class="w-full pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none" />
+                    <span class="absolute top-2 right-3 text-gray-400">
+                        <i class="bi bi-search"></i>
+                    </span>
                 </div>
 
+                <!-- filter bulan -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-1">
+                    <select
+                        name="bulan"
+                        id="bulan"
+                        class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
+                        <option value=""> Bulan -</option>
+                        @foreach ([
+                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                        ] as $key => $bulan)
+                        <option value="{{ $key }}" {{ request('bulan') == $key ? 'selected' : '' }}>
+                            {{ $bulan }}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Tombol Filter -->
+                <button
+                    type="submit"
+                    class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm  w-full sm:w-auto">
+                    Filter
+                </button>
+
+                <!-- Date Filter Form -->
+                <form method="GET" class="w-full sm:w-auto flex flex-col  sm:flex-row gap-2 items-start sm:items-center">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1">
+
+                        <input
+                            type="date"
+                            name="end_date"
+                            id="end_date"
+                            value="{{ request('end_date') }}"
+                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm  w-full sm:w-auto">
+                        Filter
+                    </button>
+                </form>
             </div>
 
+
             <div class="overflow-x-auto">
-                <table class="mb-10 min-w-full">
+                <table class="mb-2 min-w-full">
                     <thead>
                         <tr>
                             <th>No</th>
@@ -315,19 +404,24 @@
                             <th>Kategori</th>
                             <th>Status</th>
                             <th>Aksi</th>
+                            <th>Dokumentasi</th>
                             <th>Keterangan</th>
+
                         </tr>
                     </thead>
                     <tbody>
+                        @foreach ($panggilan as $index => $row)
                         <tr>
-                            <td>1</td>
-                            <td>8685956537</td>
-                            <td>0812455568777</td>
-                            <td>5x</td>
-                            <td>Asep</td>
-                            <td>01/04/2025 00:09</td>
-                            <td>Prank</td>
-                            <td>Belum Ditanggapi</td>
+                            <td>{{ $index + 1 }}</td>
+                            <td>{{ $row->no_laporan }}</td>
+                            <td>{{ $row->nomor_telepon }}</td>
+                            <td>{{ $row->jumlah_panggilan }}x</td>
+                            <td>{{ $row->nama_pelapor }}</td>
+                            <td>
+                                {{ $row->waktu_laporan ? \Carbon\Carbon::parse($row->waktu_laporan)->format('d/m/Y H:i') : '-' }}
+                            </td>
+                            <td>{{ $row->kategori }}</td>
+                            <td>{{ $row->status }}</td>
                             <td class="p-4">
                                 <div class="flex justify-center items-center gap-2">
                                     <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
@@ -339,76 +433,61 @@
                                     <a href="#" class="text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
                                         <i class="bi bi-ban"></i>
                                     </a>
-                                </div>
-                            </td>
-                            <td class="text-red-400">Di Blokir</td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>8685956537</td>
-                            <td>0812455568777</td>
-                            <td>4x</td>
-                            <td>Asep</td>
-                            <td>01/04/2025 00:09</td>
-                            <td>Prank</td>
-                            <td>Selesai Ditanggapi</td>
-                            <td class="p-4">
-                                <div class="flex justify-center items-center gap-2">
-                                    <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
-                                        <i class="bi bi-trash-fill"></i>
-                                    </a>
-                                    <a href="#" class="text-green-500 hover:text-green-700" title="Edit">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
-                                    <div>
-                                        <a href="#" class="bg-gray-600 text-white p-2 rounded-lg hover:bg-gray-700" title="Blokir">Blokir</a>
+                                    <div class="relative bottom-3">
+                                        <label for="file">Upload Bukti</label>
+                                        <input type="file" class="bg-gray-600 w-24 p-2 rounded-lg">
                                     </div>
                                 </div>
                             </td>
-                            <td>Belum Blokir</td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td>0660500537</td>
-                            <td>082345566777</td>
-                            <td>3x</td>
-                            <td>Asep</td>
-                            <td>01/04/2025 00:09</td>
-                            <td>Pengaduan</td>
-                            <td>Selesai Ditanggapi</td>
-                            <td class="p-4">
-                                <div class="flex justify-center items-center gap-2">
-                                    <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
-                                        <i class="bi bi-trash-fill"></i>
-                                    </a>
-                                    <a href="#" class="text-green-500 hover:text-green-700" title="Edit">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
-                                    <a href="#" class="text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
-                                        <i class="bi bi-ban"></i>
-                                    </a>
-                                </div>
+                            <td>
+                                @if($row->dokumentasi && $row->dokumentasi !== '-')
+                                <img src="{{ asset('storage/dokumentasi/' . $row->dokumentasi) }}" alt="bukti" class="w-20 h-20 object-cover">
+                                @else
+                                <span class="text-gray-400">Tidak ada</span>
+                                @endif
                             </td>
-                            <td class="text-red-400">Di Blokir</td>
+                            <td class="{{ strtolower($row->status) === 'diblokir' ? 'text-red-400' : '' }}">
+                                {{ $row->keterangan ?? 'Belum Blokir' }}
+                            </td>
                         </tr>
+                        @endforeach
                     </tbody>
+
                 </table>
             </div>
 
-            <a class="bg-[#7a9bd7] text-white z-0 p-2 rounded-lg relative shadow-lg" href=""><i class="bi bi-upload"></i> Upload Laporan</a>
 
-            <a href="" class="bg-red-500 px-3 p-2 mx-3 text-white text-center rounded text-sm shadow-lg">
-                <i class="bi bi-filetype-pdf"></i> Unduh Pdf
-            </a>
-            <a href="" class="bg-green-700 px-3 p-2 text-white text-center rounded text-sm shadow-lg">
-                <i class="bi bi-file-spreadsheet-fill"></i> Unduh Excel
-            </a>
+            <div class="mt-2 flex flex-wrap items-start gap-6 sm:gap-10">
+                <!-- Kolom Input -->
+                <div class="flex justify-center flex-col align-items-center gap-2 sm:flex-row">
+                    <div class="flex flex-col">
+                        <form action="{{ route('panggilan.import') }}" method="POST" enctype="multipart/form-data" class="flex flex-col items-center">
+                            @csrf
+                            <label class="font-medium text-sm mb-1" for="file">Upload Laporan (PDF/Excel)</label>
+                            <input class="bg-[#7a9bd7] text-white p-2.5 rounded-lg shadow-lg w-60" type="file" name="file" accept=".xlsx,.xls,.pdf" required>
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded mt-2">Upload</button>
+                        </form>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="tambah-telepon" class="font-medium text-sm mb-1">Tambah Telepon Rangking<span class="text-red-500"> *</span></label>
+                        <button onclick="toggleModal()" id="tambah-telepon" class="bg-[#7a9bd7] text-white p-2.5 rounded-lg shadow-lg w-60">Tambah</button>
+                    </div>
 
-            <select class="bg-[#809DD9] p-2 outline-none  text-white text-sm mx-2 px-3 rounded">
-                <option>Agustus</option>
-                <option>September</option>
-                <option>Oktober</option>
-            </select>
+                </div>
+
+                <!-- Tombol Unduh -->
+                <div class="relative top-6 flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
+                    <a href="#" class="bg-red-400 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
+                        <i class="bi bi-filetype-pdf mr-2"></i> Unduh PDF
+                    </a>
+                    <a href="#" class="bg-green-600 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
+                        <i class="bi bi-file-spreadsheet-fill mr-2"></i> Unduh Excel
+                    </a>
+                </div>
+            </div>
+
+
+
         </div>
 
 
@@ -454,6 +533,29 @@
             window.addEventListener('click', function(e) {
                 if (!modal.classList.contains('hidden') && !modalCard.contains(e.target) && modal.contains(e.target)) {
                     toggleModal();
+                }
+            });
+        </script>
+
+        <script>
+            const menu = document.getElementById("dropdown-menu");
+            const icon = document.getElementById("dropdown-icon");
+            const button = document.querySelector('button[onclick="toggleDropdownNav()"]');
+
+            let isDropdownOpen = false;
+
+            function toggleDropdownNav() {
+                menu.classList.toggle("opacity-0");
+                menu.classList.toggle("pointer-events-none");
+                menu.classList.toggle("scale-95");
+                icon.classList.toggle("rotate-180");
+                isDropdownOpen = !isDropdownOpen;
+            }
+
+            // Tutup dropdown jika klik di luar
+            window.addEventListener('click', function(e) {
+                if (isDropdownOpen && !menu.contains(e.target) && !button.contains(e.target)) {
+                    toggleDropdownNav();
                 }
             });
         </script>

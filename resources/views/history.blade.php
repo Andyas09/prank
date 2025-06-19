@@ -1,15 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Riwayat Panggilan Prank</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Laporan</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
     <style>
+        * {
+            box-sizing: border-box;
+
+        }
+
+        body {
+            margin: 0;
+            background-color: #F8FAFC;
+        }
+
         .sidebar {
             width: 200px;
             background-color: #7a9bd7;
@@ -42,28 +51,96 @@
             width: calc(100% - 40px);
         }
 
-        .col1 {
-            background-color: #CED7EA;
+        .main-content {
+            margin-left: 200px;
+            padding: 40px;
         }
 
-        .col2 {
+        .header {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            color: #45649d;
+            margin-bottom: 20px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            height: 100%;
+        }
+
+        table {
+            text-align: center;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: #f9f9f9;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #ffffff;
+        }
+
+
+
+
+        th {
             background-color: #809DD9;
+            color: white;
+        }
+
+        .aksi-icon {
+            color: red;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 7px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+
+
+        .search-input {
+            padding: 8px;
+            width: 200px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .bi-pencil-square {
+            padding: 5px;
+            border-radius: 7px;
+        }
+
+        .bi-pencil-square:hover {
+            background-color: rgb(166, 190, 216);
+            color: white;
+        }
+
+        .aksi-icon:hover {
+            background-color: rgb(219, 201, 236);
         }
 
         .profile {
-            color: #45649d;
-            position: relative;
-            left: 36%;
-        }
-
-        .kelola-head {
             position: relative;
             bottom: 5rem;
-            display: flex;
-            align-items: start;
-            justify-content: center;
-            padding: 10px;
-
+            left: 98%;
+            color: #4665A4;
         }
 
         .logo-2 {
@@ -72,36 +149,14 @@
             object-fit: cover;
         }
 
-        .table-container {
-            overflow-x: auto;
-            width: 100%;
-
-
-        }
-
-
-
-        .table-header,
-        .table-row {
-            min-width: 1000px;
-        }
-
-        .search {
-            width: 50%;
-        }
-
-        .icon-search {
-            left: 13rem;
-
+        .input-serch {
+            width: 80%;
         }
 
         @media screen and (max-width: 768px) {
-            body {
-                height: auto;
-            }
 
-            main {
-                margin-top: 3rem;
+            body {
+                height: 2000vh;
             }
 
             .sidebar {
@@ -130,13 +185,18 @@
                 gap: 10px;
                 background-color: transparent;
                 position: relative;
-                bottom: 5.8rem;
+                bottom: 5.4rem;
                 z-index: 20;
             }
 
             .navigasi a {
                 font-size: 12px;
+                position: relative;
+                bottom: 0.4rem;
+
             }
+
+
 
             .logo-polda-head {
                 display: none;
@@ -152,6 +212,17 @@
                 bottom: 0;
             }
 
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                margin-top: 5rem;
+            }
+
+            table {
+                min-width: 800px;
+                /* atur minimal agar scroll horizontal aktif jika layar sempit */
+            }
+
             .top-bar {
                 flex-direction: column;
                 gap: 10px;
@@ -163,7 +234,8 @@
             }
 
             .profile {
-                left: 0%;
+                bottom: 0;
+                left: 0;
             }
 
             a.bg-\[\#7a9bd7\] {
@@ -173,19 +245,16 @@
             }
 
             .kelola-head {
+                display: flex;
                 justify-content: space-between;
+                align-items: center;
+
                 padding: 10px;
                 position: fixed;
-                height: 12% !important;
                 top: 0;
                 left: 0;
                 width: 100%;
                 background-color: white;
-                z-index: 4;
-            }
-
-            .logo-2 {
-                display: block;
             }
 
             .title {
@@ -193,109 +262,308 @@
                 top: 0.5rem;
             }
 
-            .menu-drop {
-                bottom: 5.4rem;
+            .logo-2 {
+                display: block;
             }
-
-
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Sidebar -->
-    <div class="sidebar">
+    <div class="sidebar ">
         <div class="flex align-items-center flex-col logo-polda-head">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo">
-            <p class="font-bold text-sm">BID TIK</p>
+            <p class="font-bold text-sm ">BID TIK</p>
         </div>
         <div class="mt-20 navigasi">
-            <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">Panggilan Telepon</a>
-            <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Riwayat</a>
-            <a href="{{ asset('/logout') }}" class="logout-btn text-center text-decoration-none">Logout</a>
+            <div class="relative inline-block text-left mt-6" x-data="{ open: false }">
+                <!-- Button -->
+                <button onclick="toggleDropdownNav()"
+                    class="inline-flex bg-white items-center gap-2 px-5 py-2.5 text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                    Panggilan Telepon
+                    <svg id="dropdown-icon" class="w-4 h-4 transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+
+                <!-- Menu -->
+                <div id="dropdown-menu"
+                    class="absolute z-50 left-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg scale-95 opacity-0 pointer-events-none transform transition-all duration-200 origin-top-left">
+                    <ul class="py-3">
+                        <li>
+                            <a href="{{ asset('/kelola_tel') }}"
+                                class="block px-5 py-2 text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-all rounded-md">
+                                📞 Prank
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ asset('/kelola_tel') }}"
+                                class="block px-5 py-2 text-sm text-gray-700 hover:bg-yellow-100 hover:text-yellow-700 transition-all rounded-md">
+                                📝 Pengaduan
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ asset('/informasi') }}"
+                                class="block px-5 py-2 text-sm text-gray-700 hover:bg-green-100 hover:text-green-700 transition-all rounded-md">
+                                ℹ️ Informasi
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Laporan</a>
+
+            <form action="{{ route('admin.logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="logout-btn text-center text-decoration-none">Logout</button>
+            </form>
         </div>
     </div>
 
-    <!-- Main Content -->
-    <main class="pl-4 pr-4 pt-20 pb-10 sm:pl-10 sm:pr-10 lg:pl-60 lg:pr-10 max-w-full overflow-x-auto">
-
-        <div class="kelola-head mt-6">
+    <div class="main-content">
+        <div class="kelola-head">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo-2">
-            <h1 class="text-2xl font-bold text-center text-[#4665A4]">Riwayat Aktivitas</h1>
+            <div class="header title">Kelola Laporan </div>
             <a class="profile text-3xl" href="{{ asset('/profile') }}"><i class="bi bi-person"></i></a>
         </div>
-
-        <!-- Search Box -->
-        <div class="search mb-4 relative">
-            <input type="text" placeholder="Search..." class="pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none w-full sm:w-1/2" />
-            <span class="absolute icon-search top-2 text-gray-400"><i class="bi bi-search"></i></span>
-        </div>
-
-
-
-        <!-- Table Container -->
         <div class="table-container">
+            <div class="top-bar w-full px-4 py-2 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
 
-            <!-- Table Header -->
-            <div class="grid grid-cols-9 bg-white p-3 rounded-t shadow-md font-semibold text-sm text-gray-600 mb-2 table-header">
-                <div>No</div>
-                <div>Nomor Lap</div>
-                <div>Nama</div>
-                <div>Nomor Tlp</div>
-                <div>Waktu</div>
-                <div>Jumlah Pngl</div>
-                <div>Status</div>
-                <div>Aksi</div>
-                <div>Keterangan</div>
-            </div>
-
-            <!-- Table Rows -->
-            <div class="space-y-2">
-                <div class="grid grid-cols-9 items-center p-3 rounded shadow text-sm bg-[#CED7EA] table-row">
-                    <p>1</p>
-                    <p>035353535</p>
-                    <p>Joko</p>
-                    <p>0812xxxxxxxx</p>
-                    <p>2009-09-22 16:47:08</p>
-                    <p class="text-center">5x</p>
-                    <p class="text-red-500">Tidak Ditanggapi</p>
-                    <div><a href="#" class="text-stone-500 bg-stone-200 p-2 rounded-lg"><i class="bi bi-ban"></i></a></div>
-                    <p class="text-red-600">Diblokir</p>
+                <!-- Search Input -->
+                <div class="w-full sm:w-1/2 relative">
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                        class="w-full pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none" />
+                    <span class="absolute top-2 right-3 text-gray-400">
+                        <i class="bi bi-search"></i>
+                    </span>
                 </div>
 
-                <div class="grid grid-cols-9 items-center p-3 rounded shadow text-sm bg-[#809DD9] text-white table-row">
-                    <p>2</p>
-                    <p>035353536</p>
-                    <p>Siti</p>
-                    <p>0813xxxxxxxx</p>
-                    <p>2009-09-23 09:30:15</p>
-                    <p class="text-center">4x</p>
-                    <p>Ditanggapi</p>
-                    <div><a href="#" class="bg-white text-red-500 p-2 rounded-lg">Blokir</a></div>
-                    <p>Belum Diblokir</p>
+                <!-- filter bulan -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-1">
+                    <select
+                        name="bulan"
+                        id="bulan"
+                        class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
+                        <option value=""> Bulan -</option>
+                        @foreach ([
+                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                        ] as $key => $bulan)
+                        <option value="{{ $key }}" {{ request('bulan') == $key ? 'selected' : '' }}>
+                            {{ $bulan }}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Tombol Filter -->
+                <button
+                    type="submit"
+                    class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm  w-full sm:w-auto">
+                    Filter
+                </button>
+
+                <!-- Date Filter Form -->
+                <form method="GET" class="w-full sm:w-auto flex flex-col  sm:flex-row gap-2 items-start sm:items-center">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1">
+
+                        <input
+                            type="date"
+                            name="end_date"
+                            id="end_date"
+                            value="{{ request('end_date') }}"
+                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm  w-full sm:w-auto">
+                        Filter
+                    </button>
+                </form>
+            </div>
+
+
+            <div class="overflow-x-auto">
+                <table class="mb-2 min-w-full">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>No Laporan</th>
+                            <th>Nomor Telepon</th>
+                            <th>Nama Pelapor</th>
+                            <th>Waktu Laporan</th>
+                            <th>Kronologi</th>
+                            <th>Dokumentasi</th>
+                            <th>Petugas</th>
+                            <th>Status Laporan</th>
+                            <th>Aksi</th>
+
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>8685956537</td>
+                            <td>0812455568777</td>
+                            <td>Latif</td>
+                            <td>01/04/2025 00:09</td>
+                            <td>lorem ipsu</td>
+                            <td><img src="" alt="bukti"></td>
+                            <td>Kentung</td>
+                            <td class="">
+                                <span class="text-green-400">Selsai</span>
+                            </td>
+                            <td> <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
+                                    <i class="bi bi-trash-fill"></i>
+                                </a>
+                                <a href="#" class="text-green-500 hover:text-green-700" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </td>
+
+
+                        </tr>
+
+
+                    </tbody>
+                </table>
+            </div>
+
+
+            <div class="mt-2 flex flex-wrap items-start gap-6 sm:gap-10">
+                <!-- Kolom Input -->
+                <div class="flex justify-center flex-col align-items-center gap-2 sm:flex-row">
+
+                    <div class="flex flex-col">
+                        <label for="tambah-telepon" class="font-medium text-sm mb-1">Tambah Laporan<span class="text-red-500"> *</span></label>
+                        <button onclick="toggleModal()" id="tambah-telepon" class="bg-[#7a9bd7] text-white p-2.5 rounded-lg shadow-lg w-60">Tambah</button>
+                    </div>
+
+                </div>
+
+                <!-- Tombol Unduh -->
+                <div class="relative top-6 flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
+                    <a href="#" class="bg-red-400 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
+                        <i class="bi bi-filetype-pdf mr-2"></i> Unduh PDF
+                    </a>
+                    <a href="#" class="bg-green-600 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
+                        <i class="bi bi-file-spreadsheet-fill mr-2"></i> Unduh Excel
+                    </a>
+                </div>
+            </div>
+
+
+
+        </div>
+
+
+
+
+        <!-- Overlay + Modal -->
+
+        <div id="modal"
+            class="fixed inset-0 bg-black bg-opacity-40 backdrop-blur-sm flex items-center justify-center z-50 hidden overflow-y-auto p-4">
+
+            <div id="modalCard"
+                class="bg-[#809DD9] text-white rounded-2xl px-6 py-6 w-full max-w-md shadow-lg relative max-h-screen overflow-y-auto">
+
+                <h2 class="text-xl font-bold text-center mb-6">Tambah Data Laporan</h2>
+
+                <div class="mb-4">
+                    <label class="block text-sm mb-1 font-semibold" for="laporan">No Laporan<span class="text-red-500"> *</span></label>
+                    <input id="laporan" type="number" placeholder="Masukkan No Laporan..."
+                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm mb-1 font-semibold" for="nama-pelapor">Nama Pelapor<span class="text-red-500"> *</span></label>
+                    <input id="nama-pelapor" type="text" placeholder="Masukkan Nama Pelapor..."
+                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm mb-1 font-semibold" for="panggilan">No Hp<span class="text-red-500"> *</span></label>
+                    <input id="panggilan" type="number" placeholder="Masukkan Nomor Hp Pelapor..."
+                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm mb-1 font-semibold" for="tanggal-laporan">Tanggal Laporan<span class="text-red-500"> *</span></label>
+                    <input id="tanggal-laporan" type="date"
+                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm mb-1 font-semibold" for="kronologi">Kronologi<span class="text-red-500"> *</span></label>
+                    <textarea name="kronologi" id="kronologi" cols="30" rows="5" placeholder="Masukkan Kronologi..."
+                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2 mt-2"></textarea>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm mb-1 font-semibold" for="dokumentasi">Dokumentasi<span class="text-red-500"> *</span></label>
+                    <input id="dokumentasi" type="file"
+                        class="w-full bg-white px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
+                </div>
+
+                <div class="flex justify-end">
+                    <button onclick="toggleModal()"
+                        class="bg-white text-[#809DD9] font-semibold px-6 py-2 rounded-lg hover:bg-gray-200">Simpan</button>
                 </div>
             </div>
         </div>
 
-        <!-- Dropdown Filter -->
-        <div class="flex align-items-center mt-6 gap-2 menu-drop">
-            <div>
-                <select class="bg-[#809DD9] outline-none text-white text-sm py-1 px-3 rounded shadow-md">
-                    <option>Agustus</option>
-                    <option>September</option>
-                    <option>Oktober</option>
-                </select>
-            </div>
-            <a href="" class="bg-red-500 px-3 text-white text-center rounded text-sm shadow-lg">
-                <i class="bi bi-filetype-pdf"></i> Unduh Pdf
-            </a>
-            <a href="" class="bg-green-700 px-3 text-white text-center rounded text-sm shadow-lg">
-                <i class="bi bi-file-spreadsheet-fill"></i> Unduh Excel
-            </a>
-        </div>
 
-    </main>
+        <!-- Script toggle -->
+        <script>
+            const modal = document.getElementById('modal');
+            const modalCard = document.getElementById('modalCard');
+
+            function toggleModal() {
+                modal.classList.toggle('hidden');
+            }
+
+            // Close modal when clicking outside the card
+            window.addEventListener('click', function(e) {
+                if (!modal.classList.contains('hidden') && !modalCard.contains(e.target) && modal.contains(e.target)) {
+                    toggleModal();
+                }
+            });
+        </script>
+
+        <script>
+            const menu = document.getElementById("dropdown-menu");
+            const icon = document.getElementById("dropdown-icon");
+            const button = document.querySelector('button[onclick="toggleDropdownNav()"]');
+
+            let isDropdownOpen = false;
+
+            function toggleDropdownNav() {
+                menu.classList.toggle("opacity-0");
+                menu.classList.toggle("pointer-events-none");
+                menu.classList.toggle("scale-95");
+                icon.classList.toggle("rotate-180");
+                isDropdownOpen = !isDropdownOpen;
+            }
+
+            // Tutup dropdown jika klik di luar
+            window.addEventListener('click', function(e) {
+                if (isDropdownOpen && !menu.contains(e.target) && !button.contains(e.target)) {
+                    toggleDropdownNav();
+                }
+            });
+        </script>
+
+
+
+    </div>
 
 </body>
 

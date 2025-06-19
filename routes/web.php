@@ -3,6 +3,11 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AdminLoginController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\PanggilanController;
+
+Route::post('/panggilan/import', [PanggilanController::class, 'import'])->name('panggilan.import');
+
+
 
 
 Route::get('/login', function () {
@@ -24,9 +29,7 @@ Route::post('/admin/login', [AdminLoginController::class, 'login'])->name('admin
 Route::post('/admin/logout', [AdminLoginController::class, 'logout'])->name('admin.logout');
 
 Route::middleware(['auth:admin'])->group(function () {
-    Route::get('/kelola_tel', function () {
-        return view('kelola_tel');
-    })->name('admin.dashboard');
+    Route::get('/kelola_tel', [PanggilanController::class, 'index'])->name('admin.dashboard');
 
     Route::get('/history', function () {
         return view('history');

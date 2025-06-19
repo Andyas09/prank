@@ -340,9 +340,50 @@
                 <p class="font-bold text-sm ">BID TIK</p>
             </div>
             <div class="mt-20 navigasi">
-                <a href="{{ asset('/kelola_tel') }}" class="button no-tel riwayat text-center text-decoration-none">Panggilan Telepon</a>
-                <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Riwayat</a>
-                <a href="{{ asset('/logout') }}" class="logout-btn text-center text-decoration-none">Logout</a>
+                <div class="relative inline-block text-left mt-6" x-data="{ open: false }">
+                    <!-- Button -->
+                    <button onclick="toggleDropdownNav()"
+                        class="inline-flex bg-white items-center gap-2 px-5 py-2.5 text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                        Panggilan Telepon
+                        <svg id="dropdown-icon" class="w-4 h-4 transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- Menu -->
+                    <div id="dropdown-menu"
+                        class="absolute z-50 left-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg scale-95 opacity-0 pointer-events-none transform transition-all duration-200 origin-top-left">
+                        <ul class="py-3">
+                            <li>
+                                <a href="{{ asset('/kelola_tel') }}"
+                                    class="block px-5 py-2 text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-all rounded-md">
+                                    📞 Prank
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ asset('/kelola_tel') }}"
+                                    class="block px-5 py-2 text-sm text-gray-700 hover:bg-yellow-100 hover:text-yellow-700 transition-all rounded-md">
+                                    📝 Pengaduan
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ asset('/informasi') }}"
+                                    class="block px-5 py-2 text-sm text-gray-700 hover:bg-green-100 hover:text-green-700 transition-all rounded-md">
+                                    ℹ️ Informasi
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+
+                <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Laporan</a>
+
+                <form action="{{ route('admin.logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="logout-btn text-center text-decoration-none">Logout</button>
+                </form>
             </div>
         </div>
 
@@ -406,6 +447,30 @@
             field.type = field.type === "password" ? "text" : "password";
         }
     </script>
+
+    <script>
+        const menu = document.getElementById("dropdown-menu");
+        const icon = document.getElementById("dropdown-icon");
+        const button = document.querySelector('button[onclick="toggleDropdownNav()"]');
+
+        let isDropdownOpen = false;
+
+        function toggleDropdownNav() {
+            menu.classList.toggle("opacity-0");
+            menu.classList.toggle("pointer-events-none");
+            menu.classList.toggle("scale-95");
+            icon.classList.toggle("rotate-180");
+            isDropdownOpen = !isDropdownOpen;
+        }
+
+        // Tutup dropdown jika klik di luar
+        window.addEventListener('click', function(e) {
+            if (isDropdownOpen && !menu.contains(e.target) && !button.contains(e.target)) {
+                toggleDropdownNav();
+            }
+        });
+    </script>
+
 </body>
 
 </html>
