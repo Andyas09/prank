@@ -427,18 +427,32 @@
                                     <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
                                         <i class="bi bi-trash-fill"></i>
                                     </a>
-                                    <a href="#" class="text-green-500 hover:text-green-700" title="Edit">
+                                    <a href="#" class="text-green-500 hover:text-green-700" title="Edit"
+                                        onclick="openEditModal(this)"
+                                        data-id="{{ $row->id }}"
+                                        data-no_laporan="{{ $row->no_laporan }}"
+                                        data-nomor_telepon="{{ $row->nomor_telepon }}"
+                                        data-jumlah_panggilan="{{ $row->jumlah_panggilan }}"
+                                        data-nama_pelapor="{{ $row->nama_pelapor }}"
+                                        data-waktu_laporan="{{ \Carbon\Carbon::parse($row->waktu_laporan)->format('Y-m-d\TH:i') }}"
+                                        data-kategori="{{ $row->kategori }}"
+                                        data-status="{{ $row->status }}"
+                                        data-dokumentasi="{{ $row->dokumentasi }}"
+                                        data-keterangan="{{ $row->keterangan }}">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
-                                    <a href="#" class="text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
+
+
+                                    <!-- <a href="#" class="text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
                                         <i class="bi bi-ban"></i>
                                     </a>
                                     <div class="relative bottom-3">
                                         <label for="file">Upload Bukti</label>
                                         <input type="file" class="bg-gray-600 w-24 p-2 rounded-lg">
-                                    </div>
+                                    </div> -->
                                 </div>
                             </td>
+
                             <td>
                                 @if($row->dokumentasi && $row->dokumentasi !== '-')
                                 <img src="{{ asset('storage/dokumentasi/' . $row->dokumentasi) }}" alt="bukti" class="w-20 h-20 object-cover">
@@ -495,6 +509,73 @@
 
 
         <!-- Tombol untuk membuka modal -->
+        <!-- Modal -->
+        <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white p-6 rounded shadow-lg w-full max-w-lg relative">
+                <h2 class="text-xl font-bold mb-4">Edit Laporan</h2>
+                <form id="editForm" method="POST">
+                    @csrf
+                    @method('PUT')
+
+                    <input type="hidden" name="id" id="edit-id">
+
+                    <div class="mb-3">
+                        <label>No Laporan</label>
+                        <input type="text" name="no_laporan" id="edit-no_laporan" class="w-full border px-3 py-2 rounded">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Nomor Telepon</label>
+                        <input type="text" name="nomor_telepon" id="edit-nomor_telepon" class="w-full border px-3 py-2 rounded">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Jumlah Panggilan</label>
+                        <input type="number" name="jumlah_panggilan" id="edit-jumlah_panggilan" class="w-full border px-3 py-2 rounded">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Nama Pelapor</label>
+                        <input type="text" name="nama_pelapor" id="edit-nama_pelapor" class="w-full border px-3 py-2 rounded">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Waktu Laporan</label>
+                        <input type="datetime-local" name="waktu_laporan" id="edit-waktu_laporan" class="w-full border px-3 py-2 rounded">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Kategori</label>
+                        <select name="kategori" id="edit-kategori" class="w-full border px-3 py-2 rounded">
+                            <option value="Prank">Prank</option>
+                            <option value="Pengaduan">Pengaduan</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <input type="text" name="status" id="edit-status" class="w-full border px-3 py-2 rounded">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Dokumentasi</label>
+                        <input type="text" name="dokumentasi" id="edit-dokumentasi" class="w-full border px-3 py-2 rounded">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Keterangan</label>
+                        <textarea name="keterangan" id="edit-keterangan" class="w-full border px-3 py-2 rounded"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded">Batal</button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
 
 
         <!-- Overlay + Modal -->
@@ -521,6 +602,35 @@
         </div>
 
         <!-- Script toggle -->
+
+        <script>
+            function openEditModal(button) {
+                const modal = document.getElementById('editModal');
+                modal.classList.remove('hidden');
+
+                // Isi field dengan data dari tombol
+                document.getElementById('edit-id').value = button.dataset.id;
+                document.getElementById('edit-no_laporan').value = button.dataset.no_laporan;
+                document.getElementById('edit-nomor_telepon').value = button.dataset.nomor_telepon;
+                document.getElementById('edit-jumlah_panggilan').value = button.dataset.jumlah_panggilan;
+                document.getElementById('edit-nama_pelapor').value = button.dataset.nama_pelapor;
+                document.getElementById('edit-waktu_laporan').value = button.dataset.waktu_laporan;
+                document.getElementById('edit-kategori').value = button.dataset.kategori;
+                document.getElementById('edit-status').value = button.dataset.status;
+                document.getElementById('edit-dokumentasi').value = button.dataset.dokumentasi;
+                document.getElementById('edit-keterangan').value = button.dataset.keterangan;
+
+                // Update form action dinamis
+                const form = document.getElementById('editForm');
+                form.action = `/panggilan/${button.dataset.id}`;
+            }
+
+            function closeEditModal() {
+                document.getElementById('editModal').classList.add('hidden');
+            }
+        </script>
+
+
         <script>
             const modal = document.getElementById('modal');
             const modalCard = document.getElementById('modalCard');

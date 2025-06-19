@@ -7,6 +7,8 @@ use App\Http\Controllers\PanggilanController;
 
 Route::post('/panggilan/import', [PanggilanController::class, 'import'])->name('panggilan.import');
 
+Route::put('/panggilan/{id}', [PanggilanController::class, 'update'])->name('panggilan.update');
+
 
 
 

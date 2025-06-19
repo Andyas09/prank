@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <head>
     <meta charset="UTF-8" />
@@ -149,11 +150,12 @@
                     <input type="password" name="password" placeholder="Masukkan password anda..." required>
                 </div>
 
-                <div class="captcha">
-                    <input type="checkbox" id="robot" required>
-                    <label for="robot">Saya Bukan Robot</label>
-                    <img src="{{ asset('img/capca.png') }}" alt="" class="ms-2 w-8">
+                <div class="mb-3">
+                    <div class="cf-turnstile" data-sitekey="{{ env('TURNSTILE_SITE_KEY') }}"></div>
                 </div>
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+
 
                 <button class="login-button" type="submit">LOGIN</button>
 
