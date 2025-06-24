@@ -153,6 +153,10 @@
             width: 80%;
         }
 
+        #editmodal {
+            height: 30rem;
+        }
+
         @media screen and (max-width: 768px) {
 
             body {
@@ -280,7 +284,7 @@
             <div class="relative inline-block text-left mt-6" x-data="{ open: false }">
                 <!-- Button -->
                 <button onclick="toggleDropdownNav()"
-                    class="inline-flex bg-white items-center gap-2 px-5 py-2.5 text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                    class="inline-flex bg-white items-center gap-2 px-5 py-2.5 text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none  transition-all">
                     Panggilan Telepon
                     <svg id="dropdown-icon" class="w-4 h-4 transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
@@ -293,13 +297,13 @@
                     class="absolute z-50 left-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg scale-95 opacity-0 pointer-events-none transform transition-all duration-200 origin-top-left">
                     <ul class="py-3">
                         <li>
-                            <a href="{{ asset('/kelola_tel') }}"
+                            <a href="{{ route('panggilan.prank') }}"
                                 class="block px-5 py-2 text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-all rounded-md">
                                 📞 Prank
                             </a>
                         </li>
                         <li>
-                            <a href="{{ asset('/kelola_tel') }}"
+                            <a href="{{ route('panggilan.pengaduan') }}"
                                 class="block px-5 py-2 text-sm text-gray-700 hover:bg-yellow-100 hover:text-yellow-700 transition-all rounded-md">
                                 📝 Pengaduan
                             </a>
@@ -327,7 +331,7 @@
     <div class="main-content">
         <div class="kelola-head">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo-2">
-            <div class="header title">Kelola Data Panggilan</div>
+            <div class="header title">Kelola Data Panggilan Prank</div>
             <a class="profile text-3xl" href="{{ asset('/profile') }}"><i class="bi bi-person"></i></a>
         </div>
         <div class="table-container">
@@ -338,56 +342,28 @@
                     <input
                         type="text"
                         placeholder="Search..."
-                        class="w-full pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none" />
+                        class="cari w-full pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none" />
                     <span class="absolute top-2 right-3 text-gray-400">
                         <i class="bi bi-search"></i>
                     </span>
                 </div>
 
                 <!-- filter bulan -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-1">
-                    <select
-                        name="bulan"
-                        id="bulan"
+                <form method="GET" class="w-full sm:w-auto flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+                    <input
+                        type="date"
+                        name="end_date"
+                        id="end_date"
+                        value="{{ request('end_date') }}"
                         class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
-                        <option value=""> Bulan -</option>
-                        @foreach ([
-                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
-                        ] as $key => $bulan)
-                        <option value="{{ $key }}" {{ request('bulan') == $key ? 'selected' : '' }}>
-                            {{ $bulan }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <!-- Tombol Filter -->
-                <button
-                    type="submit"
-                    class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm  w-full sm:w-auto">
-                    Filter
-                </button>
-
-                <!-- Date Filter Form -->
-                <form method="GET" class="w-full sm:w-auto flex flex-col  sm:flex-row gap-2 items-start sm:items-center">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-1">
-
-                        <input
-                            type="date"
-                            name="end_date"
-                            id="end_date"
-                            value="{{ request('end_date') }}"
-                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
-                    </div>
 
                     <button
                         type="submit"
-                        class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm  w-full sm:w-auto">
+                        class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm w-full sm:w-auto">
                         Filter
                     </button>
                 </form>
+
             </div>
 
 
@@ -412,7 +388,8 @@
                     <tbody>
                         @foreach ($panggilan as $index => $row)
                         <tr>
-                            <td>{{ $index + 1 }}</td>
+                            <td>{{ $panggilan->firstItem() + $index }}</td>
+
                             <td>{{ $row->no_laporan }}</td>
                             <td>{{ $row->nomor_telepon }}</td>
                             <td>{{ $row->jumlah_panggilan }}x</td>
@@ -443,13 +420,7 @@
                                     </a>
 
 
-                                    <!-- <a href="#" class="text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
-                                        <i class="bi bi-ban"></i>
-                                    </a>
-                                    <div class="relative bottom-3">
-                                        <label for="file">Upload Bukti</label>
-                                        <input type="file" class="bg-gray-600 w-24 p-2 rounded-lg">
-                                    </div> -->
+
                                 </div>
                             </td>
 
@@ -469,17 +440,21 @@
 
                 </table>
             </div>
+            <div class="sm:overflow-x-none justify-content-end  w-[11rem] flex  mt-4 gap-2 relative left-24 sm:left-[82%]">
+                {{ $panggilan->links('pagination::tailwind') }}
+
+            </div>
 
 
             <div class="mt-2 flex flex-wrap items-start gap-6 sm:gap-10">
                 <!-- Kolom Input -->
-                <div class="flex justify-center flex-col align-items-center gap-2 sm:flex-row">
-                    <div class="flex flex-col">
+                <div class="flex  justify-center flex-col align-items-center gap-2 sm:flex-row">
+                    <div class="flex flex-col bg-gray-300 p-2 rounded-lg shadow-lg">
                         <form action="{{ route('panggilan.import') }}" method="POST" enctype="multipart/form-data" class="flex flex-col items-center">
                             @csrf
-                            <label class="font-medium text-sm mb-1" for="file">Upload Laporan (PDF/Excel)</label>
+                            <label class="font-medium text-sm mb-1 " for="file">Upload Laporan (PDF/Excel)</label>
                             <input class="bg-[#7a9bd7] text-white p-2.5 rounded-lg shadow-lg w-60" type="file" name="file" accept=".xlsx,.xls,.pdf" required>
-                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded mt-2">Upload</button>
+                            <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded mt-2">Upload</button>
                         </form>
                     </div>
                     <div class="flex flex-col">
@@ -494,9 +469,13 @@
                     <a href="#" class="bg-red-400 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
                         <i class="bi bi-filetype-pdf mr-2"></i> Unduh PDF
                     </a>
-                    <a href="#" class="bg-green-600 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
+                    <a href="{{ route('panggilan.export.excel', [
+                        'end_date' => request('end_date'),
+                        'kategori' => request()->is('pengaduan*') ? 'Pengaduan' : 'Prank'
+                    ]) }}" class="bg-green-600 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
                         <i class="bi bi-file-spreadsheet-fill mr-2"></i> Unduh Excel
                     </a>
+
                 </div>
             </div>
 
@@ -510,70 +489,100 @@
 
         <!-- Tombol untuk membuka modal -->
         <!-- Modal -->
-        <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-            <div class="bg-white p-6 rounded shadow-lg w-full max-w-lg relative">
+        <div id="editModal" class="fixed inset-0 p-4 sm:p-20 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white p-6 rounded shadow-lg w-full max-w-lg relative top-16 mt-96">
                 <h2 class="text-xl font-bold mb-4">Edit Laporan</h2>
+
                 <form id="editForm" method="POST">
                     @csrf
                     @method('PUT')
 
                     <input type="hidden" name="id" id="edit-id">
 
+                    <!-- No Laporan -->
                     <div class="mb-3">
-                        <label>No Laporan</label>
+                        <label class="block mb-1">No Laporan</label>
                         <input type="text" name="no_laporan" id="edit-no_laporan" class="w-full border px-3 py-2 rounded">
                     </div>
 
+                    <!-- Nomor Telepon -->
                     <div class="mb-3">
-                        <label>Nomor Telepon</label>
+                        <label class="block mb-1">Nomor Telepon</label>
                         <input type="text" name="nomor_telepon" id="edit-nomor_telepon" class="w-full border px-3 py-2 rounded">
                     </div>
 
+                    <!-- Jumlah Panggilan -->
                     <div class="mb-3">
-                        <label>Jumlah Panggilan</label>
+                        <label class="block mb-1">Jumlah Panggilan</label>
                         <input type="number" name="jumlah_panggilan" id="edit-jumlah_panggilan" class="w-full border px-3 py-2 rounded">
                     </div>
 
+                    <!-- Nama Pelapor -->
                     <div class="mb-3">
-                        <label>Nama Pelapor</label>
+                        <label class="block mb-1">Nama Pelapor</label>
                         <input type="text" name="nama_pelapor" id="edit-nama_pelapor" class="w-full border px-3 py-2 rounded">
                     </div>
 
+                    <!-- Waktu Laporan -->
                     <div class="mb-3">
-                        <label>Waktu Laporan</label>
+                        <label class="block mb-1">Waktu Laporan</label>
                         <input type="datetime-local" name="waktu_laporan" id="edit-waktu_laporan" class="w-full border px-3 py-2 rounded">
                     </div>
 
+                    <!-- Kategori -->
                     <div class="mb-3">
-                        <label>Kategori</label>
+                        <label class="block mb-1">Kategori</label>
                         <select name="kategori" id="edit-kategori" class="w-full border px-3 py-2 rounded">
                             <option value="Prank">Prank</option>
                             <option value="Pengaduan">Pengaduan</option>
                         </select>
                     </div>
 
+                    <!-- Status -->
                     <div class="mb-3">
-                        <label>Status</label>
+                        <label class="block mb-1">Status</label>
                         <input type="text" name="status" id="edit-status" class="w-full border px-3 py-2 rounded">
                     </div>
 
+                    <!-- Upload Dokumentasi -->
                     <div class="mb-3">
-                        <label>Dokumentasi</label>
-                        <input type="text" name="dokumentasi" id="edit-dokumentasi" class="w-full border px-3 py-2 rounded">
+                        <label class="block mb-1">Upload Dokumentasi</label>
+                        <input type="file" class="w-full border px-3 py-2 rounded">
                     </div>
 
+                    <!-- Dokumentasi Preview -->
                     <div class="mb-3">
-                        <label>Keterangan</label>
+                        <label class="block mb-1">Dokumentasi</label>
+                        <img id="edit-dokumentasi" src="" alt="Dokumentasi" class="w-20 h-20 object-cover rounded">
+                    </div>
+
+                    <!-- Blokir -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Blokir</label>
+                        <a href="#" class="inline-block text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
+                            <i class="bi bi-ban"></i>
+                        </a>
+                    </div>
+
+                    <!-- Keterangan -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Keterangan</label>
                         <textarea name="keterangan" id="edit-keterangan" class="w-full border px-3 py-2 rounded"></textarea>
                     </div>
 
+                    <!-- Tombol -->
                     <div class="flex justify-end gap-2">
-                        <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded">Batal</button>
-                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded">Simpan</button>
+                        <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded hover:text-white">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded">
+                            Simpan
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
+
 
 
 
@@ -602,6 +611,23 @@
         </div>
 
         <!-- Script toggle -->
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const input = document.querySelector('.cari');
+                const rows = document.querySelectorAll('tbody tr');
+
+                input.addEventListener('input', function() {
+                    const keyword = this.value.toLowerCase();
+
+                    rows.forEach(row => {
+                        const rowText = row.textContent.toLowerCase();
+                        row.style.display = rowText.includes(keyword) ? '' : 'none';
+                    });
+                });
+            });
+        </script>
+
 
         <script>
             function openEditModal(button) {

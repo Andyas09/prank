@@ -21,4 +21,6 @@ class Panggilan extends Model
         'dokumentasi',
         'keterangan'
     ];
+
+    
 }

@@ -40,7 +40,7 @@ class AdminLoginController extends Controller
 
         if ($admin && Hash::check($request->password, $admin->password)) {
             Auth::guard('admin')->login($admin);
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('panggilan.pengaduan');
         }
 
         return back()->withErrors(['login' => 'Username atau password salah']);

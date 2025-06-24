@@ -144,7 +144,7 @@
             height: 300px;
         }
 
-     
+
 
         @media screen and (max-width: 768px) {
 
@@ -299,150 +299,195 @@
             </div>
     </section>
 
+    <section class="p-3 overflow-x-hidden">
+        <h2 class="fw-bold text-start judul-statistik" style="color: #4665A4;">Statistik Panggilan Prank</h2>
 
-    <section class="p-3 section-2 overflow-x-hidden w-full">
+        <!-- Container khusus chart -->
+        <div class="chart-container">
+            <canvas id="kategoriChart"></canvas>
+        </div>
+    </section>
 
-        <h2 class="fw-bold text-start judul-statistik" style="color: #4665A4; ">Statistik Panggilan Prank</h2>
-        <div class="d-flex chart-container justify-content-center align-items-center p-4 w-full">
+    <section class="p-3 overflow-x-hidden">
+        <h2 class="fw-bold text-start judul-statistik" style="color: #4665A4;">Tren Bulanan Panggilan</h2>
 
-            <div id="chartContainer"></div>
+        <div class="chart-container">
+            <canvas id="trenBulananChart"></canvas>
+        </div>
+    </section>
 
-            <div id="chartContainer2"></div>
+    <div class="row mt-4">
+        <h4 class="fw-bold text-primary text-center mb-4">Hasil Prediksi Kategori (2 Metode)</h4>
+
+        <div class="col-md-6 mb-3">
+            <div class="p-4 shadow-sm rounded bg-white">
+                <h6 class="text-secondary">K-Nearest Neighbors</h6>
+                <h5 class="fw-bold text-{{ $prediksiKNN === 'Prank' ? 'primary' : 'success' }}">{{ $prediksiKNN }}</h5>
+                <p class="mb-0 small text-muted">
+                    @if ($prediksiKNN === 'Prank')
+                    Berdasarkan pola data terdekat, jumlah panggilan terbaru mirip dengan kategori Prank.
+                    @elseif ($prediksiKNN === 'Pengaduan')
+                    Berdasarkan pola data terdekat, jumlah panggilan terbaru cenderung mirip Pengaduan.
+                    @else
+                    {{ $prediksiKNN }}
+                    @endif
+                </p>
+            </div>
         </div>
 
+        <div class="col-md-6 mb-3">
+            <div class="p-4 shadow-sm rounded bg-white">
+                <h6 class="text-secondary">Naive Bayes</h6>
+                <h5 class="fw-bold text-{{ $prediksiNaive === 'Prank' ? 'primary' : 'success' }}">{{ $prediksiNaive }}</h5>
+                <p class="mb-0 small text-muted">
+                    @if ($prediksiNaive === 'Prank')
+                    Berdasarkan probabilitas data historis, panggilan ini kemungkinan besar adalah Prank.
+                    @elseif ($prediksiNaive === 'Pengaduan')
+                    Berdasarkan distribusi historis, model mengklasifikasikan sebagai Pengaduan.
+                    @else
+                    {{ $prediksiNaive }}
+                    @endif
+                </p>
+            </div>
+        </div>
+    </div>
+    <section class="p-3 overflow-x-hidden">
+        <h2 class="fw-bold text-start judul-statistik" style="color: #4665A4;">
+            Frekuensi Semua Pelapor
+        </h2>
+
+        <div class="chart-container">
+            <canvas id="chartFrekuensiSemuaPelapor"></canvas>
+        </div>
     </section>
 
 
 
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
 
-    <script type="text/javascript" src="https://canvasjs.com/assets/script/jquery-1.11.1.min.js"></script>
-    <script type="text/javascript" src="https://cdn.canvasjs.com/jquery.canvasjs.min.js"></script>
-
+    <!-- Chart.js CDN harus diletakkan sebelum semua script yang menggunakan Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script>
-        window.onload = function() {
-            // PIE CHART
-            var pieOptions = {
-                data: [{
-                    type: "pie",
-                    startAngle: 45,
-                    showInLegend: "true",
-                    legendText: "{label}",
-                    indexLabel: "{label} ({y})",
-                    yValueFormatString: "#,##0.#",
-                    dataPoints: [{
-                            label: "Organic",
-                            y: 36
-                        },
-                        {
-                            label: "Email Marketing",
-                            y: 31
-                        },
-                        {
-                            label: "Referrals",
-                            y: 7
-                        },
-                        {
-                            label: "Twitter",
-                            y: 7
-                        },
-                        {
-                            label: "Facebook",
-                            y: 6
-                        },
-                        {
-                            label: "Google",
-                            y: 10
-                        },
-                        {
-                            label: "Others",
-                            y: 3
-                        }
-                    ]
+        const ctxSemua = document.getElementById('chartFrekuensiSemuaPelapor').getContext('2d');
+
+        new Chart(ctxSemua, {
+            type: 'bar',
+            data: {
+                labels: @json($labelPelapor),
+                datasets: [{
+                    label: 'Jumlah Laporan',
+                    data: @json($dataFrekuensi),
+                    backgroundColor: '#60a5fa', // biru
+                    borderColor: '#1d4ed8',
+                    borderWidth: 1
                 }]
-            };
-            $("#chartContainer").CanvasJSChart(pieOptions);
-
-            // STACKED COLUMN CHART
-            var stackedOptions = {
-                animationEnabled: true,
-
-                axisY: {
-                    title: "Coal (mn tonnes)"
+            },
+            options: {
+                indexAxis: 'y', // horizontal bar chart
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Frekuensi Laporan per Nomor Telepon'
+                    }
                 },
-                toolTip: {
-                    shared: true,
-                    reversed: true
-                },
-                data: [{
-                        type: "stackedColumn",
-                        name: "Anthracite and Bituminous",
-                        showInLegend: "true",
-                        yValueFormatString: "#,##0mn tonnes",
-                        dataPoints: [{
-                                y: 111338,
-                                label: "USA"
-                            },
-                            {
-                                y: 49088,
-                                label: "Russia"
-                            },
-                            {
-                                y: 62200,
-                                label: "China"
-                            },
-                            {
-                                y: 90085,
-                                label: "India"
-                            },
-                            {
-                                y: 38600,
-                                label: "Australia"
-                            },
-                            {
-                                y: 48750,
-                                label: "SA"
-                            }
-                        ]
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+    <script>
+        const trenCtx = document.getElementById('trenBulananChart').getContext('2d');
+        new Chart(trenCtx, {
+            type: 'line',
+            data: {
+                labels: @json($labels),
+                datasets: [{
+                        label: 'Prank',
+                        data: @json($dataPrank),
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        fill: true,
+                        tension: 0.4
                     },
                     {
-                        type: "stackedColumn",
-                        name: "SubBituminous and Lignite",
-                        showInLegend: "true",
-                        yValueFormatString: "#,##0mn tonnes",
-                        dataPoints: [{
-                                y: 135305,
-                                label: "USA"
-                            },
-                            {
-                                y: 107922,
-                                label: "Russia"
-                            },
-                            {
-                                y: 52300,
-                                label: "China"
-                            },
-                            {
-                                y: 3360,
-                                label: "India"
-                            },
-                            {
-                                y: 39900,
-                                label: "Australia"
-                            },
-                            {
-                                y: 0,
-                                label: "SA"
-                            }
-                        ]
+                        label: 'Pengaduan',
+                        data: @json($dataPengaduan),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        fill: true,
+                        tension: 0.4
                     }
                 ]
-            };
-            $("#chartContainer2").CanvasJSChart(stackedOptions);
-        };
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    title: {
+                        display: true,
+                        text: 'Tren Bulanan Jumlah Panggilan'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        precision: 0
+                    }
+                }
+            }
+        });
     </script>
+
+    <script>
+        const ctx = document.getElementById('kategoriChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Prank', 'Pengaduan'],
+                datasets: [{
+                    label: 'Jumlah Laporan',
+                    data: @json([$jumlahPrank ?? 0, $jumlahPengaduan ?? 0]),
+                    backgroundColor: ['#f87171', '#34d399'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    title: {
+                        display: true,
+                        text: 'Distribusi Kategori Panggilan'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+
 
 </body>
 

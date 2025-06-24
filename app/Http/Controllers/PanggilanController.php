@@ -1,26 +1,50 @@
 <?php
 
-namespace App\Http\Controllers;
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
+use Carbon\Carbon;
 use App\Models\Laporan;
 use App\Models\Panggilan;
+use Illuminate\Http\Request;
 use Smalot\PdfParser\Parser;
+use App\Exports\PanggilanExport;
+use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
-use Carbon\Carbon;
 
 class PanggilanController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        $panggilan = \App\Models\Panggilan::latest()->get();
+        $query = Panggilan::where('kategori', 'Prank');
+
+        if ($request->filled('end_date')) {
+            $query->whereDate('waktu_laporan', $request->end_date);
+        }
+
+        $panggilan = $query->orderByDesc('waktu_laporan')->paginate(20);
+
         return view('kelola_tel', compact('panggilan'));
     }
+
+    public function pengaduan(Request $request)
+    {
+        $query = Panggilan::where('kategori', 'Pengaduan');
+
+        if ($request->filled('end_date')) {
+            $query->whereDate('waktu_laporan', $request->end_date);
+        }
+
+        $panggilan = $query->orderByDesc('waktu_laporan')->paginate(20);
+
+        return view('kelola_tel_pengaduan', compact('panggilan'));
+    }
+
+
     public function import(Request $request)
     {
         $request->validate([
@@ -43,54 +67,73 @@ class PanggilanController extends Controller
     {
         $data = Excel::toArray([], $file)[0];
 
-        // Ambil header & rapikan spasi
-        $header = array_map('trim', $data[0]);
+        // Ambil header dari baris kedua (index 1)
+        $header = array_map(function ($col) {
+            $col = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $col); // bersihkan karakter tak terlihat
+            $col = strtolower(str_replace([' ', '.', '-'], '_', trim($col))); // ubah jadi snake_case
+            return $col;
+        }, $data[1]); // Baris header
 
         $cleaned = [];
 
-        // Gabungkan header dan isi data ke dalam array asosiatif
-        foreach (array_slice($data, 1) as $row) {
-            if (empty($row[0]) || empty($row[3])) continue; // skip data kosong
+        // Gabungkan data dari baris ketiga (index 2)
+        foreach (array_slice($data, 2) as $row) {
+            if (empty($row[1]) || empty($row[3])) continue; // validasi no_laporan & nomor hp
 
             $item = [];
             foreach ($header as $i => $col) {
-                $item[trim($col)] = $row[$i] ?? null;
+                $item[$col] = $row[$i] ?? null;
             }
             $cleaned[] = $item;
         }
 
-        // Group by nomor telepon untuk menghitung jumlah panggilan
-        $grouped = collect($cleaned)->groupBy('NomorHp')->map(function ($group) {
-            $jumlah = $group->count();
-            $kategori = $jumlah >= 5 ? 'Prank' : 'Pengaduan';
+        // Validasi header
+        if (!isset($cleaned[0]['tanggal_laporan'])) {
+            return back()->withErrors(['error' => 'Kolom "Tanggal Laporan" tidak ditemukan. Pastikan header berada di baris ke-2 dan sesuai.']);
+        }
 
-            // Konversi tanggal: deteksi apakah format angka (serial Excel)
-            $excelDate = $group->first()['TanggalLaporan'];
-            $carbonDate = is_numeric($excelDate)
-                ? Carbon::instance(ExcelDate::excelToDateTimeObject($excelDate))
-                : Carbon::parse($excelDate);
+        // Kelompokkan dan simpan data
+        $grouped = collect($cleaned)->groupBy('nomor_hp')->map(function ($group) {
+            $jumlah = $group->count();
+
+            $excelDate = $group->first()['tanggal_laporan'];
+            try {
+                $carbonDate = is_numeric($excelDate)
+                    ? Carbon::instance(ExcelDate::excelToDateTimeObject($excelDate))
+                    : Carbon::createFromFormat('d/m/Y H:i', $excelDate);
+            } catch (\Exception $e) {
+                try {
+                    $carbonDate = Carbon::createFromFormat('d/m/Y', $excelDate)->startOfDay();
+                } catch (\Exception $e2) {
+                    $carbonDate = now(); // fallback jika semua gagal
+                }
+            }
 
             return [
-                'no_laporan'       => $group->first()['NoLaporan'],
-                'nama_pelapor'     => $group->first()['NamaPelapor'],
-                'nomor_telepon'    => trim($group->first()['NomorHp']),
-                'diterima'         => $group->first()['Diterima'],
-                'kategori'         => $kategori,
+                'no_laporan'       => $group->first()['no_laporan'],
+                'nama_pelapor'     => $group->first()['nama_pelapor'],
+                'nomor_telepon'    => trim($group->first()['nomor_hp']),
+                'diterima'         => $group->first()['diterima'],
+                'kategori'         => $group->first()['kategori'],
                 'waktu_laporan'    => $carbonDate->format('Y-m-d H:i:s'),
-                'status'           => $group->first()['Status'] ?? 'Belum Ditangani',
+                'status'           => $group->first()['status'] ?? 'Belum Ditangani',
                 'jumlah_panggilan' => $jumlah,
-                'dokumentasi'      => '-',
-                'keterangan'       => '',
+                'dokumentasi'      => '-', // default
+                'keterangan'       => '',  // default
             ];
         });
 
-        // Simpan hasil bersih ke DB
+        // Simpan atau update ke DB
         foreach ($grouped as $data) {
-            Panggilan::create($data);
+            Panggilan::updateOrCreate(
+                ['no_laporan' => $data['no_laporan']],
+                $data
+            );
         }
 
         return back()->with('success', 'Data berhasil diproses dan disimpan ke database.');
     }
+
 
 
 
@@ -133,5 +176,28 @@ class PanggilanController extends Controller
         $panggilan->update($request->all());
 
         return back()->with('success', 'Data berhasil diperbarui.');
+    }
+
+    // public function exportPDF(Request $request)
+    // {
+    //     $query = Panggilan::query();
+
+    //     if ($request->filled('end_date')) {
+    //         $query->whereDate('waktu_laporan', $request->end_date);
+    //     }
+
+    //     $panggilan = $query->orderByDesc('waktu_laporan')->get();
+
+    //     $pdf = Pdf::loadView('exports.panggilan_pdf', compact('panggilan'));
+
+    //     return $pdf->download('laporan-panggilan.pdf');
+    // }
+
+    public function exportExcel(Request $request)
+    {
+        $kategori = $request->kategori ?? 'Prank'||'Pengaduan';
+        return Excel::download(new PanggilanExport($request->end_date, $kategori), 'laporan-panggilan-' . strtolower($kategori) . '.xlsx');
+
+       
     }
 }
