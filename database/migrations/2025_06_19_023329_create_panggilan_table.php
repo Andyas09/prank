@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('diterima');
             $table->string('kategori');
             $table->string('status');
+            $table->string('petugas');
             $table->string('dokumentasi');
             $table->text('keterangan');
             $table->timestamps();

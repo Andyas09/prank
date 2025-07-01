@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Profil Page</title>
-
+    <link rel="icon" type="image/png" href="{{ asset('img/Logo.png') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -356,13 +356,13 @@
                         class="absolute z-50 left-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg scale-95 opacity-0 pointer-events-none transform transition-all duration-200 origin-top-left">
                         <ul class="py-3">
                             <li>
-                                <a href="{{ asset('/kelola_tel') }}"
+                                <a href="{{ route('panggilan.prank') }}"
                                     class="block px-5 py-2 text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-all rounded-md">
                                     📞 Prank
                                 </a>
                             </li>
                             <li>
-                                <a href="{{ asset('/kelola_tel') }}"
+                                <a href="{{ route('panggilan.pengaduan') }}"
                                     class="block px-5 py-2 text-sm text-gray-700 hover:bg-yellow-100 hover:text-yellow-700 transition-all rounded-md">
                                     📝 Pengaduan
                                 </a>
@@ -378,7 +378,7 @@
                 </div>
 
 
-                <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Laporan</a>
+                <a href="{{ asset('/laporan') }}" class="button text-center text-decoration-none">Laporan</a>
 
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
@@ -394,43 +394,43 @@
                     <i class="bi bi-person-circle text-6xl"></i>
                     <h3 class="font-bold">Hallo Komputer</h3>
                 </div><br>
-
-                <input type="text" value="Latif Ardiansyah">
-                <input type="text" value="LatifArdiansyah@gmail.com">
-                <input type="password" value="password">
+                <input type="text" name="name" value="{{ $admin->username }}" readonly>
+                <input type="password" value="********" readonly>
                 <button class="edit-btn" onclick="openPopup()">Edit</button>
             </div>
         </div>
     </div>
 
     <!-- Popup Container -->
-    <div class="popup" id="editProfilePopup">
-        <div class="popup-content">
-            <div class="popup-header ">
-                <h2 class="relative bottom-3">Edit Profile</h2>
-                <span class="close-btn" onclick="closePopup()">✕</span>
-                <div class="profile-pic ">
-                    <i class="bi bi-person-fill text-5xl text-[#939A9C] relative top-2 "></i>
+    <form action="{{ route('profile.update') }}" method="POST">
+        @csrf
+        <div class="popup" id="editProfilePopup">
+            <div class="popup-content">
+                <div class="popup-header">
+                    <h2 class="relative bottom-3">Edit Profile</h2>
+                    <span class="close-btn" onclick="closePopup()">✕</span>
+                    <div class="profile-pic">
+                        <i class="bi bi-person-fill text-5xl text-[#939A9C] relative top-2"></i>
+                    </div>
                 </div>
-            </div>
-            <div class="popup-body">
-                <label>Username</label>
-                <input type="text" value="Latif Ardiansyah">
+                <div class="popup-body">
+                    <label>Username</label>
+                    <input type="text" name="username" value="{{ $admin->username }}" required>
 
-                <label>Email</label>
-                <input type="email" value="latif@gmail.com">
+                    <label>Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" name="password" id="passwordField" placeholder="Biarkan kosong jika tidak diubah">
+                        <span onclick="togglePassword()"><i class="bi bi-eye-fill relative bottom-2"></i></span>
+                    </div>
 
-                <label>Password</label>
-                <div class="password-wrapper">
-                    <input type="password" id="passwordField" value="password123">
-                    <span onclick="togglePassword()"><i class="bi bi-eye-fill relative bottom-2"></i></span>
+                    <button type="submit" class="save-btn">Simpan</button>
                 </div>
-
-                <button class="save-btn">Simpan</button>
             </div>
         </div>
-    </div>
+    </form>
 
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         function openPopup() {
             document.getElementById("editProfilePopup").style.display = "flex";
@@ -470,6 +470,19 @@
             }
         });
     </script>
+
+    @if(session('success'))
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session("success") }}',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    </script>
+    @endif
+
 
 </body>
 

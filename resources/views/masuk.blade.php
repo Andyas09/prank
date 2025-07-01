@@ -6,7 +6,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login Page</title>
-
+    <link rel="icon" type="image/png" href="{{ asset('img/Logo.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
@@ -75,7 +75,6 @@
             /* <- ini abu-abu */
         }
 
-
         .input-group input:focus {
             outline: none;
             background-color: #e0e0e0;
@@ -135,7 +134,6 @@
             <img class="logo-bidtik mb-2" src="{{ asset('img/logo.png') }}" alt="">
             <div class="logo-text text-center">BID TIK</div>
         </div>
-
         <div class="login-box" class="md:w-full ">
             <h2 class="text-center fw-bold">Login Account</h2>
             <form action="{{ route('admin.login.submit') }}" method="POST">
@@ -144,27 +142,19 @@
                     <label>Username</label>
                     <input type="text" name="username" placeholder="Masukkan username anda..." required>
                 </div>
-
                 <div class="input-group password">
                     <label>Password</label>
                     <input type="password" name="password" placeholder="Masukkan password anda..." required>
                 </div>
-
                 <div class="mb-3">
                     <div class="cf-turnstile" data-sitekey="{{ env('TURNSTILE_SITE_KEY') }}"></div>
                 </div>
                 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-
-
                 <button class="login-button" type="submit">LOGIN</button>
-
                 @error('login')
                 <div style="color:red;">{{ $message }}</div>
                 @enderror
             </form>
-
-
         </div>
     </div>
 

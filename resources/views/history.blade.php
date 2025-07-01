@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Laporan</title>
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('img/Logo.png') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -277,12 +278,12 @@
             <p class="font-bold text-sm ">BID TIK</p>
         </div>
         <div class="mt-20 navigasi">
-            <div class="relative inline-block text-left mt-6" x-data="{ open: false }">
+            <div class="relative inline-block text-left mt-6 panggilan-btn" x-data="{ open: false }">
                 <!-- Button -->
                 <button onclick="toggleDropdownNav()"
-                    class="inline-flex bg-white items-center gap-2 px-5 py-2.5 text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all">
-                    Panggilan Telepon
-                    <svg id="dropdown-icon" class="w-4 h-4 transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    class="inline-flex bg-white items-center gap-2 px-11 py-3 text-[18px] md:text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
+                    Panggilan
+                    <svg id="dropdown-icon" class="w-5 h-5 transition-transform absolute right-4 " xmlns="http://www.w3.org/2000/svg" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -293,19 +294,19 @@
                     class="absolute z-50 left-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg scale-95 opacity-0 pointer-events-none transform transition-all duration-200 origin-top-left">
                     <ul class="py-3">
                         <li>
-                            <a href="{{ asset('/kelola_tel') }}"
+                            <a href="{{ route('panggilan.prank') }}"
                                 class="block px-5 py-2 text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-all rounded-md">
                                 📞 Prank
                             </a>
                         </li>
                         <li>
-                            <a href="{{ asset('/kelola_tel') }}"
+                            <a href="{{ route('panggilan.pengaduan') }}"
                                 class="block px-5 py-2 text-sm text-gray-700 hover:bg-yellow-100 hover:text-yellow-700 transition-all rounded-md">
                                 📝 Pengaduan
                             </a>
                         </li>
                         <li>
-                            <a href="{{ asset('/informasi') }}"
+                            <a href="{{ route('panggilan.informasi') }}"
                                 class="block px-5 py-2 text-sm text-gray-700 hover:bg-green-100 hover:text-green-700 transition-all rounded-md">
                                 ℹ️ Informasi
                             </a>
@@ -314,7 +315,8 @@
                 </div>
             </div>
 
-            <a href="{{ asset('/history') }}" class="button text-center text-decoration-none">Laporan</a>
+
+            <a href="{{ asset('/laporan') }}" class="button laporan-btn text-center text-decoration-none">Laporan</a>
 
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
@@ -330,66 +332,47 @@
             <a class="profile text-3xl" href="{{ asset('/profile') }}"><i class="bi bi-person"></i></a>
         </div>
         <div class="table-container">
+            <p class="text-[#4665A4] relative left-4 italic text-[13px] text-fw-bold">Total Data : <b>{{ $totalLaporan}}</b></p>
             <div class="top-bar w-full px-4 py-2 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
 
                 <!-- Search Input -->
-                <div class="w-full sm:w-1/2 relative">
+                <form method="GET" action="{{ route('laporan.index') }}" class="w-full sm:w-1/2 relative mb-4">
                     <input
                         type="text"
+                        name="search"
+                        value="{{ request('search') }}"
                         placeholder="Search..."
-                        class="w-full pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none" />
+                        class="cari w-full pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none" />
                     <span class="absolute top-2 right-3 text-gray-400">
                         <i class="bi bi-search"></i>
                     </span>
-                </div>
+                </form>
 
-                <!-- filter bulan -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-1">
-                    <select
-                        name="bulan"
-                        id="bulan"
-                        class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
-                        <option value=""> Bulan -</option>
-                        @foreach ([
-                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
-                        ] as $key => $bulan)
-                        <option value="{{ $key }}" {{ request('bulan') == $key ? 'selected' : '' }}>
-                            {{ $bulan }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <!-- Tombol Filter -->
-                <button
-                    type="submit"
-                    class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm  w-full sm:w-auto">
-                    Filter
-                </button>
 
                 <!-- Date Filter Form -->
-                <form method="GET" class="w-full sm:w-auto flex flex-col  sm:flex-row gap-2 items-start sm:items-center">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-1">
+                <form method="GET" class="w-full mb-4 sm:w-auto flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+                    <input
+                        type="date"
+                        name="start_date"
+                        value="{{ request('start_date') }}"
+                        class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
 
-                        <input
-                            type="date"
-                            name="end_date"
-                            id="end_date"
-                            value="{{ request('end_date') }}"
-                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
-                    </div>
+                    <span class="text-gray-500">-</span>
+
+                    <input
+                        type="date"
+                        name="end_date"
+                        value="{{ request('end_date') }}"
+                        class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
 
                     <button
                         type="submit"
-                        class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm  w-full sm:w-auto">
+                        class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm w-full sm:w-auto">
                         Filter
                     </button>
                 </form>
+
             </div>
-
-
             <div class="overflow-x-auto">
                 <table class="mb-2 min-w-full">
                     <thead>
@@ -399,129 +382,254 @@
                             <th>Nomor Telepon</th>
                             <th>Nama Pelapor</th>
                             <th>Waktu Laporan</th>
-                            <th>Kronologi</th>
+                            <th>Kategori</th>
                             <th>Dokumentasi</th>
                             <th>Petugas</th>
                             <th>Status Laporan</th>
                             <th>Aksi</th>
-
-
                         </tr>
                     </thead>
                     <tbody>
+                        @forelse ($panggilans as $item)
                         <tr>
-                            <td>1</td>
-                            <td>8685956537</td>
-                            <td>0812455568777</td>
-                            <td>Latif</td>
-                            <td>01/04/2025 00:09</td>
-                            <td>lorem ipsu</td>
-                            <td><img src="" alt="bukti"></td>
-                            <td>Kentung</td>
-                            <td class="">
-                                <span class="text-green-400">Selsai</span>
+                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $item->no_laporan }}</td>
+                            <td>{{ $item->nomor_telepon }}</td>
+                            <td>{{ $item->nama_pelapor }}</td>
+                            <td>{{ \Carbon\Carbon::parse($item->waktu_laporan)->format('d/m/Y H:i') }}</td>
+                            <td>{{ $item->kategori }}</td>
+                           
+                            <td>
+                                @if($item->dokumentasi && $item->dokumentasi !== '-')
+                                <img
+                                    src="{{ asset('dokumentasi/' . $item->dokumentasi) }}"
+                                    alt="bukti"
+                                    class="w-20 h-20 object-cover cursor-pointer rounded shadow"
+                                    onclick="showImageModal('{{ asset('dokumentasi/' . $item->dokumentasi) }}')">
+                                @else
+                                <span class="text-gray-400">Tidak ada</span>
+                                @endif
                             </td>
-                            <td> <a href="#" class="aksi-icon text-red-500 hover:text-red-700" title="Hapus">
-                                    <i class="bi bi-trash-fill"></i>
-                                </a>
-                                <a href="#" class="text-green-500 hover:text-green-700" title="Edit">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
+                            <td>
+                                {{ $item->petugas }}
                             </td>
+                            <td>
+                                <span class="text-green-500">{{ $item->status }}</span>
 
-
+                            </td>
+                            <td>
+                                <div class="flex justify-center items-center gap-2">
+                                    <a href="#" onclick="hapusLaporan({{ $item->id }})" class="text-red-500 hover:text-red-700" title="Hapus">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                    <a href="#" class="text-green-500 hover:text-green-700" title="Edit"
+                                        onclick="openEditModal(this)"
+                                        data-id="{{ $item->id }}"
+                                        data-no_laporan="{{ $item->no_laporan }}"
+                                        data-nomor_telepon="{{ $item->nomor_telepon }}"
+                                        data-jumlah_panggilan="{{ $item->jumlah_panggilan }}"
+                                        data-nama_pelapor="{{ $item->nama_pelapor }}"
+                                        data-waktu_laporan="{{ \Carbon\Carbon::parse($item->waktu_laporan)->format('Y-m-d\TH:i') }}"
+                                        data-kategori="{{ $item->kategori }}"
+                                        data-status="{{ $item->status }}"
+                                        data-petugas="{{ $item->petugas }}"
+                                        data-dokumentasi="{{ $item->dokumentasi }}"
+                                        data-keterangan="{{ $item->keterangan }}">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="11" class="text-center text-gray-500 py-4 bg-gray-100">
+                                Tidak ada data laporan.
+                            </td>
                         </tr>
 
-
+                        @endforelse
                     </tbody>
                 </table>
+
+            </div>
+
+            <div class="sm:overflow-x-none justify-content-end  w-[11rem] flex  mt-4 gap-2 relative left-24 sm:left-[82%]">
+                {{ $panggilans->appends(request()->query())->links('pagination::tailwind') }}
             </div>
 
 
-            <div class="mt-2 flex flex-wrap items-start gap-6 sm:gap-10">
-                <!-- Kolom Input -->
-                <div class="flex justify-center flex-col align-items-center gap-2 sm:flex-row">
 
-                    <div class="flex flex-col">
-                        <label for="tambah-telepon" class="font-medium text-sm mb-1">Tambah Laporan<span class="text-red-500"> *</span></label>
-                        <button onclick="toggleModal()" id="tambah-telepon" class="bg-[#7a9bd7] text-white p-2.5 rounded-lg shadow-lg w-60">Tambah</button>
-                    </div>
 
-                </div>
+
+            <div class="mt-2 flex flex-wrap items-start gap-6 sm:gap-10 py-3 relative bottom-6">
 
                 <!-- Tombol Unduh -->
                 <div class="relative top-6 flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
-                    <a href="#" class="bg-red-400 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
+                    <a href="{{ route('laporan_pdf.exportPdf', [
+                            'start_date' => request('start_date'),
+                            'end_date' => request('end_date'),
+                            'kategori' => ['Pengaduan', 'Informasi']
+                        ]) }}"
+                        class="bg-red-400 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center"
+                        target="_blank">
                         <i class="bi bi-filetype-pdf mr-2"></i> Unduh PDF
                     </a>
-                    <a href="#" class="bg-green-600 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
+
+
+                    <a href="{{ route('laporan.exportExcel', [
+                        'kategori' => ['Pengaduan', 'Informasi'],
+                        'start_date' => request('start_date'),
+                        'end_date' => request('end_date')
+                    ]) }}"
+                        class="bg-green-600 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
                         <i class="bi bi-file-spreadsheet-fill mr-2"></i> Unduh Excel
                     </a>
                 </div>
             </div>
-
-
-
         </div>
 
 
+        <!-- Modal edit -->
+        <div id="editModal" class="fixed inset-0 p-4 sm:p-20 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white p-6 rounded shadow-lg w-full max-w-lg relative top-16 mt-96">
+                <h2 class="text-xl font-bold mb-4">Edit Laporan</h2>
 
+                <form id="editForm" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
 
-        <!-- Overlay + Modal -->
+                    <input type="hidden" name="id" id="edit-id">
 
-        <div id="modal"
-            class="fixed inset-0 bg-black bg-opacity-40 backdrop-blur-sm flex items-center justify-center z-50 hidden overflow-y-auto p-4">
+                    <!-- No Laporan -->
+                    <div class="mb-3">
+                        <label class="block mb-1">No Laporan</label>
+                        <input type="text" name="no_laporan" id="edit-no_laporan" class="w-full border px-3 py-2 rounded">
+                    </div>
 
-            <div id="modalCard"
-                class="bg-[#809DD9] text-white rounded-2xl px-6 py-6 w-full max-w-md shadow-lg relative max-h-screen overflow-y-auto">
+                    <!-- Nomor Telepon -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Nomor Telepon</label>
+                        <input type="text" name="nomor_telepon" id="edit-nomor_telepon" class="w-full border px-3 py-2 rounded">
+                    </div>
 
-                <h2 class="text-xl font-bold text-center mb-6">Tambah Data Laporan</h2>
+                    <!-- Jumlah Panggilan -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Jumlah Panggilan</label>
+                        <input type="number" name="jumlah_panggilan" id="edit-jumlah_panggilan" class="w-full border px-3 py-2 rounded">
+                    </div>
 
-                <div class="mb-4">
-                    <label class="block text-sm mb-1 font-semibold" for="laporan">No Laporan<span class="text-red-500"> *</span></label>
-                    <input id="laporan" type="number" placeholder="Masukkan No Laporan..."
-                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
-                </div>
+                    <!-- Nama Pelapor -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Nama Pelapor</label>
+                        <input type="text" name="nama_pelapor" id="edit-nama_pelapor" class="w-full border px-3 py-2 rounded">
+                    </div>
 
-                <div class="mb-4">
-                    <label class="block text-sm mb-1 font-semibold" for="nama-pelapor">Nama Pelapor<span class="text-red-500"> *</span></label>
-                    <input id="nama-pelapor" type="text" placeholder="Masukkan Nama Pelapor..."
-                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
-                </div>
+                    <!-- Waktu Laporan -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Waktu Laporan</label>
+                        <input type="datetime-local" name="waktu_laporan" id="edit-waktu_laporan" class="w-full border px-3 py-2 rounded">
+                    </div>
 
-                <div class="mb-6">
-                    <label class="block text-sm mb-1 font-semibold" for="panggilan">No Hp<span class="text-red-500"> *</span></label>
-                    <input id="panggilan" type="number" placeholder="Masukkan Nomor Hp Pelapor..."
-                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
-                </div>
+                    <!-- Kategori -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Kategori</label>
+                        <select name="kategori" id="edit-kategori" class="w-full border px-3 py-2 rounded">
+                            <option value="Prank">Prank</option>
+                            <option value="Pengaduan">Pengaduan</option>
+                            <option value="Informasi">Informasi</option>
+                        </select>
 
-                <div class="mb-6">
-                    <label class="block text-sm mb-1 font-semibold" for="tanggal-laporan">Tanggal Laporan<span class="text-red-500"> *</span></label>
-                    <input id="tanggal-laporan" type="date"
-                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
-                </div>
+                    </div>
 
-                <div class="mb-6">
-                    <label class="block text-sm mb-1 font-semibold" for="kronologi">Kronologi<span class="text-red-500"> *</span></label>
-                    <textarea name="kronologi" id="kronologi" cols="30" rows="5" placeholder="Masukkan Kronologi..."
-                        class="w-full px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2 mt-2"></textarea>
-                </div>
+                    <!-- Status -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Status</label>
+                        <input type="text" name="status" id="edit-status" class="w-full border px-3 py-2 rounded">
+                    </div>
 
-                <div class="mb-6">
-                    <label class="block text-sm mb-1 font-semibold" for="dokumentasi">Dokumentasi<span class="text-red-500"> *</span></label>
-                    <input id="dokumentasi" type="file"
-                        class="w-full bg-white px-4 py-2 text-black rounded-lg shadow-md focus:outline-none focus:ring-2" />
-                </div>
+                    <!-- Petugas -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Petugas</label>
+                        <input type="text" name="petugas" id="edit-petugas" class="w-full border px-3 py-2 rounded">
+                    </div>
 
-                <div class="flex justify-end">
-                    <button onclick="toggleModal()"
-                        class="bg-white text-[#809DD9] font-semibold px-6 py-2 rounded-lg hover:bg-gray-200">Simpan</button>
-                </div>
+                    <!-- Upload Dokumentasi -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Upload Dokumentasi</label>
+                        <input type="file" name="dokumentasi" class="w-full border px-3 py-2 rounded">
+                    </div>
+
+                    <!-- Dokumentasi Preview -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Dokumentasi</label>
+                        <img id="edit-dokumentasi-preview" src="" alt="Dokumentasi" class="w-20 h-20 object-cover rounded">
+
+                    </div>
+                    <!-- Blokir -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Blokir</label>
+                        <a href="#" id="btn-blokir" onclick="blokirLaporan()" class="inline-block text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
+                            <i class="bi bi-ban"></i> Blokir
+                        </a>
+                        <span id="blokir-terblokir" class="hidden inline-block text-red-600 font-semibold">Sudah Diblokir</span>
+                    </div>
+
+                    <!-- Keterangan -->
+                    <div class="mb-3">
+                        <label class="block mb-1">Keterangan</label>
+                        <textarea name="keterangan" id="edit-keterangan" class="w-full border px-3 py-2 rounded"></textarea>
+                    </div>
+
+                    <!-- Tombol -->
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded hover:text-white">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded">
+                            Simpan
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
 
 
-        <!-- Script toggle -->
+        <!-- Modal Preview Gambar -->
+        <div id="imageModal" class="fixed backdrop-blur-sm inset-0 z-50 hidden  bg-opacity-75 flex items-center justify-center">
+            <div class="relative">
+                <img id="modalImage" src="" class="max-w-3xl max-h-[90vh] rounded shadow-lg">
+                <button onclick="closeImageModal()" class="absolute h-8 w-8 top-2 right-2 text-white bg-red-600 rounded-full p-1 hover:bg-red-500">
+                    ✕
+                </button>
+            </div>
+        </div>
+
+
+
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+        <script>
+            function showImageModal(src) {
+                const modal = document.getElementById('imageModal');
+                const image = document.getElementById('modalImage');
+                image.src = src;
+                modal.classList.remove('hidden');
+            }
+
+            function closeImageModal() {
+                const modal = document.getElementById('imageModal');
+                modal.classList.add('hidden');
+                document.getElementById('modalImage').src = '';
+            }
+
+            document.getElementById('imageModal').addEventListener('click', function(e) {
+                if (e.target.id === 'imageModal') {
+                    closeImageModal();
+                }
+            });
+        </script>
+
         <script>
             const modal = document.getElementById('modal');
             const modalCard = document.getElementById('modalCard');
@@ -530,13 +638,14 @@
                 modal.classList.toggle('hidden');
             }
 
-            // Close modal when clicking outside the card
-            window.addEventListener('click', function(e) {
+            // Tutup modal jika klik di luar modalCard
+            document.addEventListener('mousedown', function(e) {
                 if (!modal.classList.contains('hidden') && !modalCard.contains(e.target) && modal.contains(e.target)) {
                     toggleModal();
                 }
             });
         </script>
+
 
         <script>
             const menu = document.getElementById("dropdown-menu");
@@ -562,8 +671,147 @@
         </script>
 
 
+        <script>
+            function openEditModal(button) {
+                const modal = document.getElementById('editModal');
+                modal.classList.remove('hidden');
+
+                document.getElementById('edit-id').value = button.dataset.id;
+                document.getElementById('edit-no_laporan').value = button.dataset.no_laporan;
+                document.getElementById('edit-nomor_telepon').value = button.dataset.nomor_telepon;
+                document.getElementById('edit-jumlah_panggilan').value = button.dataset.jumlah_panggilan;
+                document.getElementById('edit-nama_pelapor').value = button.dataset.nama_pelapor;
+                document.getElementById('edit-waktu_laporan').value = button.dataset.waktu_laporan;
+                document.getElementById('edit-kategori').value = button.dataset.kategori;
+                document.getElementById('edit-status').value = button.dataset.status;
+                document.getElementById('edit-petugas').value = button.dataset.petugas;
+                document.getElementById('edit-keterangan').value = button.dataset.keterangan;
+
+                const dokumentasi = button.dataset.dokumentasi;
+                const imgPreview = document.getElementById('edit-dokumentasi-preview');
+
+                if (dokumentasi && dokumentasi !== '-') {
+                    imgPreview.src = `/dokumentasi/${dokumentasi}`;
+                    imgPreview.classList.remove('hidden');
+                } else {
+                    imgPreview.src = '';
+                    imgPreview.classList.add('hidden');
+                }
+
+                const form = document.getElementById('editForm');
+                form.action = `/panggilan/${button.dataset.id}`;
+
+                const btnBlokir = document.getElementById('btn-blokir');
+                const textBlokir = document.getElementById('blokir-terblokir');
+
+                if (button.dataset.keterangan?.toLowerCase() === 'diblokir') {
+                    btnBlokir.classList.add('hidden');
+                    textBlokir.classList.remove('hidden');
+                } else {
+                    btnBlokir.classList.remove('hidden');
+                    textBlokir.classList.add('hidden');
+                }
+            }
+
+            function closeEditModal() {
+                document.getElementById('editModal').classList.add('hidden');
+            }
+
+            function blokirLaporan() {
+                Swal.fire({
+                    title: 'Yakin ingin memblokir laporan ini?',
+                    text: "Tindakan ini akan menetapkan keterangan sebagai 'diblokir'.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#aaa',
+                    confirmButtonText: 'Ya, Blokir'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const keteranganField = document.getElementById('edit-keterangan');
+                        keteranganField.value = 'diblokir';
+
+                        const btnBlokir = document.getElementById('btn-blokir');
+                        btnBlokir.classList.add('hidden');
+
+                        const textBlokir = document.getElementById('blokir-terblokir');
+                        textBlokir.classList.remove('hidden');
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Laporan diblokir!',
+                            text: 'Keterangan telah diatur ke "diblokir".',
+                            timer: 1800,
+                            showConfirmButton: false
+                        });
+                    }
+                });
+            }
+        </script>
+
+
+        <script>
+            function hapusLaporan(id) {
+                Swal.fire({
+                    title: 'Yakin ingin menghapus?',
+                    text: "Data akan dihapus permanen!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#e3342f',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, hapus'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        fetch(`/panggilan/${id}`, {
+                                method: 'DELETE',
+                                headers: {
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                    'Content-Type': 'application/json',
+                                }
+                            })
+                            .then(response => {
+                                if (!response.ok) {
+                                    throw new Error('Gagal menghapus');
+                                }
+                                return response.json();
+                            })
+                            .then(data => {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Berhasil',
+                                    text: data.message,
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => location.reload());
+                            })
+                            .catch(error => {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Gagal',
+                                    text: 'Terjadi kesalahan saat menghapus data.',
+                                });
+                            });
+                    }
+                });
+            }
+        </script>
 
     </div>
+
+
+    @if(session('success'))
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session("success") }}',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    </script>
+    @endif
+
+
 
 </body>
 

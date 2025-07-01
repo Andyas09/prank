@@ -24,8 +24,19 @@
             <td>{{ \Carbon\Carbon::parse($row->waktu_laporan)->format('d/m/Y H:i') }}</td>
             <td>{{ $row->kategori }}</td>
             <td>{{ $row->status }}</td>
-            <td>{{ $row->dokumentasi }}</td>
+            @php
+            $path = public_path('dokumentasi/' . $row->dokumentasi);
+            $type = pathinfo($path, PATHINFO_EXTENSION);
+            $src = (file_exists($path) && in_array($type, ['jpg','jpeg','png']))
+            ? 'data:image/' . $type . ';base64,' . base64_encode(file_get_contents($path))
+            : null;
+            @endphp
 
+            @if ($src)
+            <img src="{{ $src }}">
+            @else
+            -
+            @endif
             <td>{{ $row->keterangan }}</td>
         </tr>
         @endforeach

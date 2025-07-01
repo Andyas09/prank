@@ -18,6 +18,7 @@ class Panggilan extends Model
         'kategori',
         'diterima',
         'status',
+        'petugas',
         'dokumentasi',
         'keterangan'
     ];

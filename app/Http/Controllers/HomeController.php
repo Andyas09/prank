@@ -11,13 +11,25 @@ class HomeController extends Controller
 {
     public function welcome()
     {
-        // Ambil data terakhir
+        // Ranking pelapor prank terbanyak
+        $rankingPrank = Panggilan::select(
+            'nomor_telepon',
+            DB::raw('SUM(jumlah_panggilan) as total'),
+            DB::raw('MAX(waktu_laporan) as latest_waktu'),
+            DB::raw('MAX(nama_pelapor) as nama_terakhir'),
+            DB::raw('MAX(kategori) as kategori')
+        )
+            ->where('kategori', 'Prank')
+            ->groupBy('nomor_telepon')
+            ->orderByDesc('total')
+            ->limit(5)
+            ->get();
+
         $data = Panggilan::latest()->first();
 
         if (!$data) {
             return view('welcome', [
                 'prediksiKNN' => 'Tidak ada data',
-                'prediksiNaive' => 'Tidak ada data',
                 'frekuensiPelapor' => 0,
                 'labelPelapor' => [],
                 'dataFrekuensi' => [],
@@ -25,18 +37,11 @@ class HomeController extends Controller
             ]);
         }
 
-        // Prediksi kategori
         $jumlah = (int) $data->jumlah_panggilan;
         $prediksiKNN = MachineLearningHelper::predictKategori($jumlah, 'knn');
-        $prediksiNaive = MachineLearningHelper::predictKategori($jumlah, 'naive');
 
-        // Hitung frekuensi pelapor terakhir
         $nomor = $data->nomor_telepon;
         $frekuensiPelapor = Panggilan::where('nomor_telepon', $nomor)->count();
-
-        // Hitung total prank & pengaduan
-        $jumlahPrank = Panggilan::where('kategori', 'Prank')->count();
-        $jumlahPengaduan = Panggilan::where('kategori', 'Pengaduan')->count();
 
         // Data tren bulanan
         $monthlyData = DB::table('panggilan')
@@ -75,7 +80,7 @@ class HomeController extends Controller
         $dataPrank = array_values($dataPrankBulanan);
         $dataPengaduan = array_values($dataPengaduanBulanan);
 
-        // ===== Tambahan: Frekuensi Semua Pelapor =====
+        // Semua pelapor untuk chart frekuensi pelapor
         $semuaPelapor = Panggilan::select('nomor_telepon', DB::raw('count(*) as total'))
             ->groupBy('nomor_telepon')
             ->orderByDesc('total')
@@ -85,22 +90,60 @@ class HomeController extends Controller
         $dataFrekuensi = [];
 
         foreach ($semuaPelapor as $pelapor) {
-            $labelPelapor[] = '****' . substr($pelapor->nomor_telepon, -4); // disamarkan
+            $labelPelapor[] = '****' . substr($pelapor->nomor_telepon, -4);
             $dataFrekuensi[] = $pelapor->total;
         }
 
+        // Waktu rawan
+        $waktuRawan = DB::table('panggilan')
+            ->select(DB::raw('HOUR(waktu_laporan) as jam'), DB::raw('count(*) as total'))
+            ->groupBy('jam')
+            ->orderBy('jam')
+            ->get();
+
+        $labelsJam = [];
+        $dataJam = [];
+
+        foreach ($waktuRawan as $item) {
+            $labelsJam[] = str_pad($item->jam, 2, '0', STR_PAD_LEFT) . ':00';
+            $dataJam[] = $item->total;
+        }
+
+        // ===== Evaluasi Decision Tree =====
+        $evaluasiDecisionTree = MachineLearningHelper::evaluateDecisionTree();
+        $benarDecisionTree = $evaluasiDecisionTree['benar'];
+        $salahDecisionTree = $evaluasiDecisionTree['salah'];
+        $akurasiDecisionTree = $evaluasiDecisionTree['akurasi'];
+
+        // ===== Distribusi Kategori Hasil Prediksi Decision Tree =====
+        $distribusiPrediksi = MachineLearningHelper::predictDistribusiDecisionTree();
+        $jumlahPrediksiPrank = $distribusiPrediksi['Prank'];
+        $jumlahPrediksiPengaduan = $distribusiPrediksi['Pengaduan'];
+
+        $totalPanggilan = Panggilan::count();
+        $jumlahPrank = Panggilan::where('kategori', 'Prank')->count();
+        $jumlahPengaduan = Panggilan::where('kategori', 'Pengaduan')->count();
+
+
         return view('welcome', compact(
             'data',
-            'prediksiKNN',
-            'prediksiNaive',
             'frekuensiPelapor',
-            'jumlahPrank',
-            'jumlahPengaduan',
             'labels',
             'dataPrank',
             'dataPengaduan',
             'labelPelapor',
-            'dataFrekuensi'
+            'dataFrekuensi',
+            'rankingPrank',
+            'labelsJam',
+            'dataJam',
+            'benarDecisionTree',
+            'salahDecisionTree',
+            'akurasiDecisionTree',
+            'jumlahPrediksiPrank',
+            'jumlahPrediksiPengaduan',
+            'totalPanggilan',
+            'jumlahPrank',
+            'jumlahPengaduan',
         ));
     }
 }

@@ -5,11 +5,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Laravel</title>
+    <title>PrankBuster</title>
+
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+
+    <link rel="icon" type="image/png" href="{{ asset('img/Logo.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -22,6 +26,10 @@
             background-repeat: no-repeat;
             background-size: 100%;
         } */
+
+        body {
+            background-color: #F8FAFC;
+        }
 
         .logo-bidtik {
             width: 4rem;
@@ -80,7 +88,7 @@
             position: relative;
             bottom: 5rem;
             z-index: 2;
-            background-color: white;
+            background-color: #F8FAFC;
             overflow-x: hidden;
         }
 
@@ -244,246 +252,326 @@
         </div>
     </header>
 
-    <section class="p-4 section-1 ">
-        <div class="">
-            <div class="ranking ">
-                <h2 class="fw-bold text-startjudul-rangking" style="color: #4665A4; ">Rangking Telepon Prank</h2>
-                <div class="cards">
-                    <div class="card d-flex flex-column justify-content-center gap-2  align-items-center">
-                        <i class="bi bi-person-circle text-white "></i>
-
-                        <div class="d-flex justify-content-center align-items-center p-2 gap-2" style="background-color: #4665A4; border-radius: 10px; height: 2.5rem;">
-                            <i class="bi bi-telephone-fill "></i>
-                            <p class="text-white telepon-user">0812xxxxxxx<span class="jumlah-panggilan"> (5x)</span></p>
-
+    <section class="p-4 section-1">
+        <div>
+            <div class="ranking">
+                <h2 class="fw-bold text-startjudul-rangking" style="color: #4665A4;">Rangking Telepon Prank</h2>
+                <div class="cards grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    @foreach ($rankingPrank as $index => $item)
+                    <div
+                        class="card flex flex-col justify-center items-center gap-2 cursor-pointer relative"
+                        data-nomor="{{ $item->nomor_telepon }}"
+                        data-total="{{ $item->total }}"
+                        data-nama="{{ $item->nama_terakhir }}"
+                        data-kategori="{{ $item->kategori }}"
+                        data-waktu="{{ $item->latest_waktu }}">
+                        <p class="text-white text-lg font-bold absolute top-1 left-2">{{ $index + 1 }}</p>
+                        <i class="bi bi-person-circle text-white text-4xl p-2"></i>
+                        <div class="flex items-center gap-2 p-2 bg-[#4665A4] rounded-md h-10">
+                            <i class="bi bi-telephone-fill text-[#EB6868] text-sm"></i>
+                            <p class="text-white text-sm">
+                                {{ substr($item->nomor_telepon, 0, 4) . '****' . substr($item->nomor_telepon, -3) }}
+                                <span class="text-[#F7F39B] text-sm"> ({{ $item->total }}x)</span>
+                            </p>
                         </div>
                     </div>
-                    <div class="card d-flex flex-column justify-content-center gap-2  align-items-center">
-                        <i class="bi bi-person-circle text-white "></i>
-
-                        <div class="d-flex justify-content-center align-items-center p-2 gap-2" style="background-color: #4665A4; border-radius: 10px; height: 2.5rem;">
-                            <i class="bi bi-telephone-fill "></i>
-                            <p class="text-white telepon-user">0812xxxxxxx<span class="jumlah-panggilan"> (5x)</span></p>
-
-                        </div>
-                    </div>
-                    <div class="card d-flex flex-column justify-content-center gap-2  align-items-center">
-                        <i class="bi bi-person-circle text-white "></i>
-
-                        <div class="d-flex justify-content-center align-items-center p-2 gap-2" style="background-color: #4665A4; border-radius: 10px; height: 2.5rem;">
-                            <i class="bi bi-telephone-fill "></i>
-                            <p class="text-white telepon-user">0812xxxxxxx<span class="jumlah-panggilan"> (5x)</span></p>
-
-                        </div>
-                    </div>
-                    <div class="card d-flex flex-column justify-content-center gap-2  align-items-center">
-                        <i class="bi bi-person-circle text-white "></i>
-
-                        <div class="d-flex justify-content-center align-items-center p-2 gap-2" style="background-color: #4665A4; border-radius: 10px; height: 2.5rem;">
-                            <i class="bi bi-telephone-fill "></i>
-                            <p class="text-white telepon-user">0812xxxxxxx<span class="jumlah-panggilan"> (5x)</span></p>
-
-                        </div>
-                    </div>
-                    <div class="card d-flex flex-column justify-content-center gap-2  align-items-center">
-                        <i class="bi bi-person-circle text-white "></i>
-
-                        <div class="d-flex justify-content-center align-items-center p-2 gap-2" style="background-color: #4665A4; border-radius: 10px; height: 2.5rem;">
-                            <i class="bi bi-telephone-fill "></i>
-                            <p class="text-white telepon-user">0812xxxxxxx<span class="jumlah-panggilan"> (5x)</span></p>
-
-                        </div>
-                    </div>
+                    @endforeach
 
                 </div>
             </div>
-    </section>
-
-    <section class="p-3 overflow-x-hidden">
-        <h2 class="fw-bold text-start judul-statistik" style="color: #4665A4;">Statistik Panggilan Prank</h2>
-
-        <!-- Container khusus chart -->
-        <div class="chart-container">
-            <canvas id="kategoriChart"></canvas>
         </div>
     </section>
 
-    <section class="p-3 overflow-x-hidden">
-        <h2 class="fw-bold text-start judul-statistik" style="color: #4665A4;">Tren Bulanan Panggilan</h2>
 
-        <div class="chart-container">
-            <canvas id="trenBulananChart"></canvas>
+
+    <section class="p-4 overflow-x-hidden">
+        <!-- Judul Utama -->
+        <h2 class="text-2xl font-bold text-[#4665A4] mb-6">Statistik Panggilan</h2>
+
+        <div class="p-6 rounded-2xl ">
+
+            <!-- Statistik Ringkas -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center mb-8">
+                <div class="bg-gray-50 border border-gray-200 p-5 rounded-lg">
+                    <h4 class="text-sm text-gray-500 mb-1">Total Panggilan</h4>
+                    <p class="text-3xl font-bold text-gray-800">{{ $totalPanggilan }}</p>
+                </div>
+
+                <div class="bg-green-50 border border-green-200 p-5 rounded-lg">
+                    <h4 class="text-sm text-gray-500 mb-1">Panggilan Prank </h4>
+                    <p class="text-xl font-bold text-green-700">
+                        {{ $jumlahPrank }} ({{ number_format(($jumlahPrank / max($totalPanggilan, 1)) * 100, 2) }}%)
+                    </p>
+                </div>
+
+                <div class="bg-red-50 border border-red-200 p-5 rounded-lg">
+                    <h4 class="text-sm text-gray-500 mb-1">Panggilan Pengaduan </h4>
+                    <p class="text-xl font-bold text-red-700">
+                        {{ $jumlahPengaduan }} ({{ number_format(($jumlahPengaduan / max($totalPanggilan, 1)) * 100, 2) }}%)
+                    </p>
+                </div>
+            </div>
+
+
         </div>
-    </section>
+        <!-- Grid Chart Utama -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Kategori Chart -->
+            <div class="bg-white shadow-md rounded-2xl p-5">
+                <h3 class="text-sm font-semibold text-gray-700 mb-3">Distribusi Kategori Panggilan</h3>
+                <div class="h-64">
+                    <canvas id="kategoriChart"></canvas>
+                </div>
+            </div>
 
-    <div class="row mt-4">
-        <h4 class="fw-bold text-primary text-center mb-4">Hasil Prediksi Kategori (2 Metode)</h4>
+            <!-- Tren Bulanan -->
+            <div class="bg-white shadow-md rounded-2xl p-5">
+                <h3 class="text-sm font-semibold text-gray-700 mb-3">Tren Bulanan Panggilan</h3>
+                <div class="h-64">
+                    <canvas id="trenBulananChart"></canvas>
+                </div>
+            </div>
 
-        <div class="col-md-6 mb-3">
-            <div class="p-4 shadow-sm rounded bg-white">
-                <h6 class="text-secondary">K-Nearest Neighbors</h6>
-                <h5 class="fw-bold text-{{ $prediksiKNN === 'Prank' ? 'primary' : 'success' }}">{{ $prediksiKNN }}</h5>
-                <p class="mb-0 small text-muted">
-                    @if ($prediksiKNN === 'Prank')
-                    Berdasarkan pola data terdekat, jumlah panggilan terbaru mirip dengan kategori Prank.
-                    @elseif ($prediksiKNN === 'Pengaduan')
-                    Berdasarkan pola data terdekat, jumlah panggilan terbaru cenderung mirip Pengaduan.
-                    @else
-                    {{ $prediksiKNN }}
-                    @endif
-                </p>
+            <!-- Waktu Rawan -->
+            <div class="bg-white shadow-md rounded-2xl p-5">
+                <h3 class="text-sm font-semibold text-gray-700 mb-3">Analisis Waktu Rawan Panggilan</h3>
+                <div class="h-64">
+                    <canvas id="jamChart"></canvas>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-6 mb-3">
-            <div class="p-4 shadow-sm rounded bg-white">
-                <h6 class="text-secondary">Naive Bayes</h6>
-                <h5 class="fw-bold text-{{ $prediksiNaive === 'Prank' ? 'primary' : 'success' }}">{{ $prediksiNaive }}</h5>
-                <p class="mb-0 small text-muted">
-                    @if ($prediksiNaive === 'Prank')
-                    Berdasarkan probabilitas data historis, panggilan ini kemungkinan besar adalah Prank.
-                    @elseif ($prediksiNaive === 'Pengaduan')
-                    Berdasarkan distribusi historis, model mengklasifikasikan sebagai Pengaduan.
-                    @else
-                    {{ $prediksiNaive }}
-                    @endif
-                </p>
+    </section>
+
+
+
+
+
+
+
+
+    <!-- POPUP -->
+    <div id="popupCard" class="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-[#809DD9] p-6 rounded-xl w-[300px] shadow-xl text-white flex flex-col items-center gap-4 relative">
+
+            <!-- Tombol Tutup -->
+            <button id="closePopup" class="absolute top-2 right-2 text-white text-xl">&times;</button>
+
+            <!-- ICON -->
+            <div class="text-5xl">
+                <i class="bi bi-person-circle"></i>
+            </div>
+
+            <!-- NAMA -->
+            <h2 class="text-xl font-semibold" id="popupName">Pelapor</h2>
+
+            <!-- NOMOR TELEPON -->
+            <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-md w-full justify-start">
+                <i class="bi bi-telephone-fill text-green-600"></i>
+                <span class="font-medium text-[#4665A4]" id="popupPhone">0824xxxxx</span>
+            </div>
+
+            <!-- JUMLAH PANGGILAN -->
+            <div class="flex items-center gap-2 bg-white text-red-600 px-4 py-2 rounded-md w-full justify-start">
+                <i class="bi bi-telephone-x-fill"></i>
+                <span class="font-medium text-[#4665A4]" id="popupCount">5 Panggilan</span>
+            </div>
+
+            <!-- KATEGORI -->
+            <div class="flex items-center gap-2 bg-white text-gray-700 px-4 py-2 rounded-md w-full justify-start">
+                <i class="bi bi-card-text"></i>
+                <span class="font-medium text-[#4665A4]" id="popupKategori">Prank</span>
+            </div>
+
+            <!-- TANGGAL -->
+            <div class="flex items-center gap-2 bg-white text-gray-700 px-4 py-2 rounded-md w-full justify-start">
+                <i class="bi bi-calendar-event-fill"></i>
+                <span class="font-medium text-[#4665A4]" id="popupDate">-</span>
             </div>
         </div>
     </div>
-    <section class="p-3 overflow-x-hidden">
-        <h2 class="fw-bold text-start judul-statistik" style="color: #4665A4;">
-            Frekuensi Semua Pelapor
-        </h2>
-
-        <div class="chart-container">
-            <canvas id="chartFrekuensiSemuaPelapor"></canvas>
-        </div>
-    </section>
-
-
-
 
 
     <!-- Chart.js CDN harus diletakkan sebelum semua script yang menggunakan Chart -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+    <!-- popup js -->
     <script>
-        const ctxSemua = document.getElementById('chartFrekuensiSemuaPelapor').getContext('2d');
+        const popup = document.getElementById('popupCard');
+        const closeBtn = document.getElementById('closePopup');
 
-        new Chart(ctxSemua, {
+        const popupPhone = document.getElementById('popupPhone');
+        const popupCount = document.getElementById('popupCount');
+        const popupName = document.getElementById('popupName');
+        const popupDate = document.getElementById('popupDate');
+        const popupKategori = document.getElementById('popupKategori');
+
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', () => {
+                popupPhone.textContent = card.getAttribute('data-nomor');
+                popupCount.textContent = card.getAttribute('data-total') + ' Panggilan';
+                popupName.textContent = card.getAttribute('data-nama') || 'Pelapor';
+                popupDate.textContent = card.getAttribute('data-waktu') || '-';
+                popupKategori.textContent = card.getAttribute('data-kategori') || '-';
+
+                popup.classList.remove('hidden');
+            });
+        });
+
+        closeBtn.addEventListener('click', () => {
+            popup.classList.add('hidden');
+        });
+
+        // Tutup jika klik di luar popup box
+        popup.addEventListener('click', e => {
+            if (!e.target.closest('.bg-[#809DD9]')) {
+                popup.classList.add('hidden');
+            }
+        });
+    </script>
+
+
+
+    <script>
+        const ctxDecisionTree = document.getElementById('decisionTreeChart')?.getContext('2d');
+        if (ctxDecisionTree) {
+            new Chart(ctxDecisionTree, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Benar', 'Salah'],
+                    datasets: [{
+                        data: [@json($benarDecisionTree), @json($salahDecisionTree)],
+                        backgroundColor: ['#10b981', '#f87171'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Hasil Evaluasi Model Decision Tree'
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+
+
+    <!-- TREN BULANAN -->
+    <script>
+        const trenCtx = document.getElementById('trenBulananChart')?.getContext('2d');
+        if (trenCtx) {
+            new Chart(trenCtx, {
+                type: 'line',
+                data: {
+                    labels: @json($labels ?? []),
+                    datasets: [{
+                            label: 'Prank',
+                            data: @json($dataPrank ?? []),
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Pengaduan',
+                            data: @json($dataPengaduan ?? []),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Tren Bulanan Jumlah Panggilan'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            precision: 0
+                        }
+                    }
+                }
+            });
+        }
+
+
+        const ctxKategori = document.getElementById('kategoriChart')?.getContext('2d');
+        if (ctxKategori) {
+            new Chart(ctxKategori, {
+                type: 'pie',
+                data: {
+                    labels: ['Prank', 'Pengaduan'],
+                    datasets: [{
+                        label: 'Prediksi Kategori oleh Decision Tree',
+                        data: @json([$jumlahPrediksiPrank ?? 0, $jumlahPrediksiPengaduan ?? 0]),
+                        backgroundColor: ['#f87171', '#34d399'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribusi Prediksi Kategori (Decision Tree)'
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+
+    <script>
+        const ctxJam = document.getElementById('jamChart').getContext('2d');
+        new Chart(ctxJam, {
             type: 'bar',
             data: {
-                labels: @json($labelPelapor),
+                labels: @json($labelsJam),
                 datasets: [{
-                    label: 'Jumlah Laporan',
-                    data: @json($dataFrekuensi),
-                    backgroundColor: '#60a5fa', // biru
-                    borderColor: '#1d4ed8',
-                    borderWidth: 1
+                    label: 'Jumlah Panggilan',
+                    data: @json($dataJam),
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                    borderRadius: 6
                 }]
             },
             options: {
-                indexAxis: 'y', // horizontal bar chart
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    title: {
-                        display: true,
-                        text: 'Frekuensi Laporan per Nomor Telepon'
-                    }
-                },
                 scales: {
-                    x: {
+                    y: {
                         beginAtZero: true,
-                        ticks: {
-                            precision: 0
+                        title: {
+                            display: true,
+                            text: 'Jumlah'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Jam (24 Jam)'
                         }
                     }
                 }
             }
         });
     </script>
-    <script>
-        const trenCtx = document.getElementById('trenBulananChart').getContext('2d');
-        new Chart(trenCtx, {
-            type: 'line',
-            data: {
-                labels: @json($labels),
-                datasets: [{
-                        label: 'Prank',
-                        data: @json($dataPrank),
-                        borderColor: '#ef4444',
-                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
-                        fill: true,
-                        tension: 0.4
-                    },
-                    {
-                        label: 'Pengaduan',
-                        data: @json($dataPengaduan),
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
-                        fill: true,
-                        tension: 0.4
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    },
-                    title: {
-                        display: true,
-                        text: 'Tren Bulanan Jumlah Panggilan'
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        precision: 0
-                    }
-                }
-            }
-        });
-    </script>
 
-    <script>
-        const ctx = document.getElementById('kategoriChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['Prank', 'Pengaduan'],
-                datasets: [{
-                    label: 'Jumlah Laporan',
-                    data: @json([$jumlahPrank ?? 0, $jumlahPengaduan ?? 0]),
-                    backgroundColor: ['#f87171', '#34d399'],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    },
-                    title: {
-                        display: true,
-                        text: 'Distribusi Kategori Panggilan'
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    </script>
 
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
