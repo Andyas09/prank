@@ -163,11 +163,11 @@
             .sidebar {
                 width: 95%;
                 height: 10%;
-                top: 85%;
+                top: 87%;
                 left: 2.5%;
                 padding: 15px;
                 display: flex;
-                justify-content: space-around;
+                justify-content: space-between;
                 flex-direction: column;
                 align-items: center;
                 z-index: 50;
@@ -177,17 +177,20 @@
             .main-content {
                 margin-left: 0;
                 padding: 20px 10px;
+                margin-top: 2rem;
+
             }
 
             .navigasi {
                 width: 100%;
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                justify-content: center;
+                gap: 30px;
                 background-color: transparent;
-                position: relative;
-                bottom: 5.4rem;
-                z-index: 20;
+                position: absolute;
+                bottom: -2px;
+
             }
 
             .navigasi a {
@@ -195,6 +198,38 @@
                 position: relative;
                 bottom: 0.4rem;
 
+            }
+
+            .logo-polda-head {
+                display: none;
+            }
+
+            .button {
+                width: 90%;
+            }
+
+            .logout-btn {
+                position: relative;
+                width: 90%;
+                bottom:6.5px !important;
+                font-size: 12px;
+
+            }
+
+            .laporan-btn {
+                width: 20% !important;
+                font-size: 13px !important;
+            }
+
+            .panggilan-btn {
+                margin-top: 0;
+                margin-bottom: 14px;
+                font-size: 12px !important;
+            }
+
+
+            #dropdown-menu {
+                bottom: 3rem !important;
             }
 
 
@@ -281,7 +316,7 @@
             <div class="relative inline-block text-left mt-6 panggilan-btn" x-data="{ open: false }">
                 <!-- Button -->
                 <button onclick="toggleDropdownNav()"
-                    class="inline-flex bg-white items-center gap-2 px-11 py-3 text-[18px] md:text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
+                    class="inline-flex bg-white items-center gap-2 px-4 md:px-11 py-2.5 md:py-3 text-[13px] md:text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
                     Panggilan
                     <svg id="dropdown-icon" class="w-5 h-5 transition-transform absolute right-4 " xmlns="http://www.w3.org/2000/svg" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
@@ -316,7 +351,7 @@
             </div>
 
 
-            <a href="{{ asset('/laporan') }}" class="button laporan-btn text-center text-decoration-none">Laporan</a>
+            <a href="{{ asset('/laporan') }}" class="button laporan-btn  text-center text-decoration-none ">Laporan</a>
 
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
@@ -326,7 +361,7 @@
     </div>
 
     <div class="main-content">
-        <div class="kelola-head">
+        <div class="kelola-head z-10 shadow-md md:shadow-none">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo-2">
             <div class="header title">Kelola Laporan </div>
             <a class="profile text-3xl" href="{{ asset('/profile') }}"><i class="bi bi-person"></i></a>
@@ -398,7 +433,7 @@
                             <td>{{ $item->nama_pelapor }}</td>
                             <td>{{ \Carbon\Carbon::parse($item->waktu_laporan)->format('d/m/Y H:i') }}</td>
                             <td>{{ $item->kategori }}</td>
-                           
+
                             <td>
                                 @if($item->dokumentasi && $item->dokumentasi !== '-')
                                 <img
@@ -464,7 +499,7 @@
             <div class="mt-2 flex flex-wrap items-start gap-6 sm:gap-10 py-3 relative bottom-6">
 
                 <!-- Tombol Unduh -->
-                <div class="relative top-6 flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
+                <div class="relative top-2 md-top-6 flex flex-row sm:items-end gap-3 sm:gap-4">
                     <a href="{{ route('laporan_pdf.exportPdf', [
                             'start_date' => request('start_date'),
                             'end_date' => request('end_date'),

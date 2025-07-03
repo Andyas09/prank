@@ -124,10 +124,17 @@
         .input-group.password {
             position: relative;
         }
+
+        @media screen and (min-width: 768px) {
+            body{
+                padding:2rem;
+            }
+
+        }
     </style>
 </head>
 
-<body>
+<body >
 
     <div class="container">
         <div class="logo">

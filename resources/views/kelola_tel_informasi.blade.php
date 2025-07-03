@@ -183,7 +183,7 @@
             .main-content {
                 margin-left: 0;
                 padding: 20px 10px;
-                margin-top: 2rem;
+                margin-top: 0.5rem;
             }
 
             .navigasi {
@@ -193,8 +193,8 @@
                 justify-content: center;
                 gap: 30px;
                 background-color: transparent;
-                position: relative;
-                bottom: 80px;
+                position: absolute;
+                bottom: -2px;
 
             }
 
@@ -223,6 +223,7 @@
 
             .laporan-btn {
                 width: 20% !important;
+                font-size: 13px !important;
             }
 
             .panggilan-btn {
@@ -309,7 +310,7 @@
             <div class="relative inline-block text-left mt-6 panggilan-btn" x-data="{ open: false }">
                 <!-- Button -->
                 <button onclick="toggleDropdownNav()"
-                    class="inline-flex bg-white items-center gap-2 px-11 py-3 text-[15px] md:text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
+                    class="inline-flex bg-white items-center gap-2 px-4 md:px-11 py-2.5 md:py-3 text-[13px] md:text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
                     Panggilan
                     <svg id="dropdown-icon" class="w-5 h-5 transition-transform absolute right-4 " xmlns="http://www.w3.org/2000/svg" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
@@ -344,7 +345,7 @@
             </div>
 
 
-            <a href="{{ asset('/laporan') }}" class="button laporan-btn text-center text-decoration-none">Laporan</a>
+            <a href="{{ asset('/laporan') }}" class="button laporan-btn  text-center text-decoration-none ">Laporan</a>
 
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
@@ -354,7 +355,7 @@
     </div>
 
     <div class="main-content">
-        <div class="kelola-head">
+        <div class="kelola-head z-10 shadow-md md:shadow-none">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo-2">
             <div class="header title kelola-pengaduan-title">Kelola Data Panggilan Informasi</div>
             <a class="profile text-3xl" href="{{ asset('/profile') }}"><i class="bi bi-person"></i></a>
@@ -483,7 +484,7 @@
 
 
             </div>
-            <div class="sm:overflow-x-none justify-content-end  w-[11rem] flex  mt-4 gap-2 relative left-24 sm:left-[82%]">
+            <div class="sm:overflow-x-none justify-content-end  w-[11rem] flex  mt-4 gap-2 relative left-36 sm:left-[82%]">
                 {{ $panggilans->appends(request()->query())->links('pagination::tailwind') }}
             </div>
 
@@ -492,6 +493,8 @@
             <div class="mt-2 flex flex-wrap items-start gap-6 sm:gap-10 ">
                 <!-- Kolom Input -->
                 <div class="flex  justify-center flex-col align-items-center gap-7 sm:flex-row">
+                    @auth('admin')
+                    @if(auth('admin')->user()->role === 'admin')
                     <div class="flex  bg-gray-300 flex-col  p-2 rounded-lg shadow-lg">
                         <label class="font-medium text-sm mb-1 text-center " for="file">Upload Laporan (PDF/Excel)</label>
                         <form action="{{ route('panggilan.import') }}" method="POST" enctype="multipart/form-data" class="flex items-center gap-2">
@@ -500,6 +503,8 @@
                             <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded mt-2">Upload</button>
                         </form>
                     </div>
+                    @endif
+                    @endauth
                     <div class="flex flex-col">
                         <label for="tambah-telepon" class="font-medium text-sm mb-1">Tambah Panggilan</label>
                         <button onclick="toggleModal()" id="tambah-telepon" class="bg-[#7a9bd7] text-white p-2.5 rounded-lg shadow-lg w-60">Tambah</button>
@@ -508,7 +513,7 @@
                 </div>
 
                 <!-- Tombol Unduh -->
-                <div class="relative top-6 flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
+                <div class="relative top-1 md:top-6 flex  flex-row md:flex-row sm:items-end gap-3 sm:gap-4">
                     <a href="{{ route('panggilan.export.pdf', [
                             'start_date' => request('start_date'),
                             'end_date' => request('end_date'),

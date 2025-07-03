@@ -3,16 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil Page</title>
     <link rel="icon" type="image/png" href="{{ asset('img/Logo.png') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
         body {
             margin: 0;
         }
@@ -217,7 +214,7 @@
         /* .bi-person-fill{
             border: 1px solid #4669a5;
         } */
-        @keyframes fadeIn {
+        /* @keyframes fadeIn {
             from {
                 opacity: 0;
                 transform: scale(0.95);
@@ -227,7 +224,7 @@
                 opacity: 1;
                 transform: scale(1);
             }
-        }
+        } */
 
         @media screen and (max-width: 768px) {
 
@@ -240,11 +237,11 @@
             .sidebar {
                 width: 95%;
                 height: 10%;
-                top: 85%;
+                top: 87%;
                 left: 2.5%;
                 padding: 15px;
                 display: flex;
-                justify-content: space-around;
+                justify-content: space-between;
                 flex-direction: column;
                 align-items: center;
                 z-index: 50;
@@ -254,21 +251,27 @@
             .main-content {
                 margin-left: 0;
                 padding: 20px 10px;
+                margin-top: 2rem;
+
             }
 
             .navigasi {
                 width: 100%;
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                justify-content: center;
+                gap: 30px;
                 background-color: transparent;
-                position: relative;
-                bottom: 5.8rem;
-                z-index: 20;
+                position: absolute;
+                bottom: -2px;
+
             }
 
             .navigasi a {
                 font-size: 12px;
+                position: relative;
+                bottom: 0.4rem;
+
             }
 
             .logo-polda-head {
@@ -282,17 +285,25 @@
             .logout-btn {
                 position: relative;
                 width: 90%;
-                bottom: 0;
+                bottom: 6.5px;
+                font-size: 12px;
+
             }
 
-            .top-bar {
-                flex-direction: column;
-                gap: 10px;
-                align-items: flex-start;
+            .laporan-btn {
+                width: 20% !important;
+                font-size: 13px !important;
             }
 
-            .search-input {
-                width: 100%;
+            .panggilan-btn {
+                margin-top: 0;
+                margin-bottom: 14px;
+                font-size: 12px !important;
+            }
+
+
+            #dropdown-menu {
+                bottom: 3rem !important;
             }
 
             .profile {
@@ -340,12 +351,12 @@
                 <p class="font-bold text-sm ">BID TIK</p>
             </div>
             <div class="mt-20 navigasi">
-                <div class="relative inline-block text-left mt-6" x-data="{ open: false }">
+                <div class="relative inline-block text-left mt-6 panggilan-btn" x-data="{ open: false }">
                     <!-- Button -->
                     <button onclick="toggleDropdownNav()"
-                        class="inline-flex bg-white items-center gap-2 px-5 py-2.5 text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all">
-                        Panggilan Telepon
-                        <svg id="dropdown-icon" class="w-4 h-4 transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        class="inline-flex bg-white items-center gap-2 px-4 md:px-11 py-2.5 md:py-3 text-[13px] md:text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
+                        Panggilan
+                        <svg id="dropdown-icon" class="w-5 h-5 transition-transform absolute right-4 " xmlns="http://www.w3.org/2000/svg" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
@@ -368,7 +379,7 @@
                                 </a>
                             </li>
                             <li>
-                                <a href="{{ asset('/informasi') }}"
+                                <a href="{{ route('panggilan.informasi') }}"
                                     class="block px-5 py-2 text-sm text-gray-700 hover:bg-green-100 hover:text-green-700 transition-all rounded-md">
                                     ℹ️ Informasi
                                 </a>
@@ -378,7 +389,7 @@
                 </div>
 
 
-                <a href="{{ asset('/laporan') }}" class="button text-center text-decoration-none">Laporan</a>
+                <a href="{{ asset('/laporan') }}" class="button laporan-btn  text-center text-decoration-none ">Laporan</a>
 
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
@@ -386,6 +397,7 @@
                 </form>
             </div>
         </div>
+
 
         <div class="main z-0">
             <h1 class="font-bold text-2xl">Profile</h1>
