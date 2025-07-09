@@ -33,9 +33,26 @@ class HomeController extends Controller
                 'frekuensiPelapor' => 0,
                 'labelPelapor' => [],
                 'dataFrekuensi' => [],
-                'data' => null
+                'data' => null,
+                'rankingPrank' => collect(), // ← kosong tapi terdefinisi
+                'periode' => 'Tidak Ada Data',
+                'labels' => [],
+                'dataPrank' => [],
+                'dataPengaduan' => [],
+                'labelsJam' => [],
+                'dataJam' => [],
+                'benarDecisionTree' => 0,
+                'salahDecisionTree' => 0,
+                'akurasiDecisionTree' => 0,
+                'jumlahPrediksiPrank' => 0,
+                'jumlahPrediksiPengaduan' => 0,
+                'totalPanggilan' => 0,
+                'jumlahPrank' => 0,
+                'jumlahPengaduan' => 0,
+                'jumlahInformasi' => 0,
             ]);
         }
+
 
         $jumlah = (int) $data->jumlah_panggilan;
         $prediksiKNN = MachineLearningHelper::predictKategori($jumlah, 'knn');
@@ -123,6 +140,13 @@ class HomeController extends Controller
         $totalPanggilan = Panggilan::count();
         $jumlahPrank = Panggilan::where('kategori', 'Prank')->count();
         $jumlahPengaduan = Panggilan::where('kategori', 'Pengaduan')->count();
+        $jumlahInformasi = Panggilan::where('kategori', 'Informasi')->count();
+
+        $latest = Panggilan::orderByDesc('waktu_laporan')->first();
+
+        $periode = $latest
+            ? \Carbon\Carbon::parse($latest->waktu_laporan)->translatedFormat('F Y') // contoh: Juli 2025
+            : 'Tidak Ada Data';
 
 
         return view('welcome', compact(
@@ -144,6 +168,8 @@ class HomeController extends Controller
             'totalPanggilan',
             'jumlahPrank',
             'jumlahPengaduan',
+            'jumlahInformasi',
+            'periode'
         ));
     }
 }

@@ -525,7 +525,7 @@
 
 
         <!-- Modal edit -->
-        <div id="editModal" class="fixed inset-0 p-4 sm:p-20 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div id="editModal" class="fixed inset-0 p-4 sm:p-20 overflow-y-auto bg-black bg-opacity-40 backdrop-blur-sm flex items-center justify-center z-50 hidden">
             <div class="bg-white p-6 rounded shadow-lg w-full max-w-lg relative top-16 mt-96">
                 <h2 class="text-xl font-bold mb-4">Edit Laporan</h2>
 
@@ -630,7 +630,7 @@
 
 
         <!-- Modal Preview Gambar -->
-        <div id="imageModal" class="fixed backdrop-blur-sm inset-0 z-50 hidden  bg-opacity-75 flex items-center justify-center">
+        <div id="imageModal" class="fixed backdrop-blur-sm inset-0 z-50 hidden  bg-opacity-40 bg-black flex items-center justify-center">
             <div class="relative">
                 <img id="modalImage" src="" class="max-w-3xl max-h-[90vh] rounded shadow-lg">
                 <button onclick="closeImageModal()" class="absolute h-8 w-8 top-2 right-2 text-white bg-red-600 rounded-full p-1 hover:bg-red-500">

@@ -184,7 +184,7 @@
                 margin-left: 0;
                 padding: 20px 10px;
                 margin-top: 2rem;
-               
+
             }
 
             .navigasi {
@@ -476,7 +476,7 @@
 
 
             </div>
-            <div class="sm:overflow-x-none justify-content-end  w-[11rem] flex  mt-4 gap-2 relative left-36 sm:left-[82%]">
+            <div class="sm:overflow-x-none justify-content-end  w-[11rem] flex  mt-4 gap-2 relative left-32 sm:left-[80%]">
                 {{ $panggilans->appends(request()->query())->links('pagination::tailwind') }}
             </div>
 
@@ -489,7 +489,7 @@
                     @if(auth('admin')->user()->role === 'admin')
                     <div class="flex  bg-gray-300 flex-col  p-2 rounded-lg shadow-lg">
                         <label class="font-medium text-sm mb-1 text-center " for="file">Upload Laporan (PDF/Excel)</label>
-                        <form action="{{ route('panggilan.import') }}" method="POST" enctype="multipart/form-data" class="flex items-center gap-2">
+                        <form action="{{ route('panggilan.import') }}" method="POST" enctype="multipart/form-data" class="flex items-center flex-col md:flex-row gap-2">
                             @csrf
                             <input class="bg-[#7a9bd7] text-white p-2.5 rounded-lg shadow-lg w-60" type="file" name="file" accept=".xlsx,.xls,.pdf" required>
                             <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded mt-2">Upload</button>
@@ -527,7 +527,7 @@
 
 
         <!-- Modal edit -->
-        <div id="editModal" class="fixed inset-0 p-4 sm:p-20 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div id="editModal" class="fixed backdrop-blur-sm inset-0 p-4 sm:p-20 overflow-y-auto bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
             <div class="bg-white p-6 rounded shadow-lg w-full max-w-lg relative top-16 mt-96">
                 <h2 class="text-xl font-bold mb-4">Edit Laporan</h2>
 
@@ -635,7 +635,7 @@
             <div class="w-full max-w-xs sm:max-w-md overflow-y-auto max-h-[90vh] px-2">
                 <form action="{{ route('panggilan.store') }}" method="POST" enctype="multipart/form-data" class="bg-[#809DD9] text-white rounded-2xl px-6 py-6 shadow-lg relative">
                     @csrf
-                    <h2 class="text-lg font-bold text-center mb-4">Tambah Data Telepon Pengaduan</h2>
+                    <h2 class="text-lg font-bold text-center mb-4">Tambah Data Telepon Prank</h2>
 
                     <div class="mb-2">
                         <label class="block text-sm mb-1">No Laporan</label>
@@ -696,7 +696,7 @@
         </div>
 
         <!-- Modal Preview Gambar -->
-        <div id="imageModal" class="fixed backdrop-blur-sm inset-0 z-50 hidden  bg-opacity-75 flex items-center justify-center">
+        <div id="imageModal" class="fixed backdrop-blur-sm bg-black bg-opacity-40  inset-0 z-50 hidden   flex items-center justify-center">
             <div class="relative">
                 <img id="modalImage" src="" class="max-w-3xl max-h-[90vh] rounded shadow-lg">
                 <button onclick="closeImageModal()" class="absolute h-8 w-8 top-2 right-2 text-white bg-red-600 rounded-full p-1 hover:bg-red-500">

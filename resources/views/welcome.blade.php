@@ -116,13 +116,13 @@
 
         .judul-rangking {
             position: relative;
-            left: 3%;
+            left: 3.2rem;
             font-size: 20px;
         }
 
         .judul-statistik {
             position: relative;
-            left: 5%;
+            left: 5rem;
             font-size: 20px;
         }
 
@@ -159,7 +159,7 @@
             .login {
                 position: absolute;
                 top: -0.5rem;
-                left: 26.5rem;
+                left: 80%;
                 font-size: 0.7rem;
             }
 
@@ -174,12 +174,16 @@
             .section-1 {
                 border-top-right-radius: 20px;
                 border-top-left-radius: 20px;
-                bottom: 1.1rem;
+                bottom: 1rem;
 
             }
 
+
+
             .logo-bidtik {
-                width: 2rem;
+                width: 1rem;
+                position: relative;
+
             }
 
             .bidtik-title {
@@ -187,9 +191,9 @@
             }
 
             .title-welcome {
-                font-size: 1.4rem;
+                font-size: 0.8rem;
                 position: relative;
-                bottom: 0.5rem;
+                bottom: 1rem !important;
             }
 
             .chart-container {
@@ -206,9 +210,6 @@
                 height: 300px;
                 margin-top: 5rem;
             }
-
-
-
 
         }
     </style>
@@ -255,9 +256,19 @@
     <section class="p-4 section-1">
         <div>
             <div class="ranking">
-                <h2 class="fw-bold text-startjudul-rangking" style="color: #4665A4;">Rangking Telepon Prank</h2>
+                @if ($rankingPrank->isNotEmpty())
+                <h2 class="fw-bold sm:text-center sm:text-[12px] md:text-start judul-rangking" style="color: #4665A4;">
+                    Rangking Telepon Prank Periode {{ $periode }}
+                </h2>
+                @else
+                <h2 class="fw-bold sm:text-center md:text-start judul-rangking" style="color: #4665A4;">
+                    Rangking Telepon Prank Periode -
+                </h2>
+                @endif
+
+
                 <div class="cards grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                    @foreach ($rankingPrank as $index => $item)
+                    @forelse ($rankingPrank as $index => $item)
                     <div
                         class="card flex flex-col justify-center items-center gap-2 cursor-pointer relative"
                         data-nomor="{{ $item->nomor_telepon }}"
@@ -275,10 +286,14 @@
                             </p>
                         </div>
                     </div>
-                    @endforeach
-
+                    @empty
+                    <div class="col-span-full text-center p-5 bg-[#809DD9] rounded-lg">
+                        <p class="text-gray-700">Tidak ada data prank tersedia untuk periode ini.</p>
+                    </div>
+                    @endforelse
                 </div>
             </div>
+
         </div>
     </section>
 
@@ -286,28 +301,34 @@
 
     <section class="p-4 overflow-x-hidden">
         <!-- Judul Utama -->
-        <h2 class="text-2xl font-bold text-[#4665A4] mb-6">Statistik Panggilan</h2>
+        <h2 class="text-2xl relative left-8 font-bold text-[#4665A4] mb-6">Statistik Panggilan</h2>
 
         <div class="p-6 rounded-2xl ">
 
             <!-- Statistik Ringkas -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center mb-8">
-                <div class="bg-gray-50 border border-gray-200 p-5 rounded-lg">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-center mb-8">
+                <div class="bg-gray-300 shadow-sm border border-gray-200 p-5 rounded-lg">
                     <h4 class="text-sm text-gray-500 mb-1">Total Panggilan</h4>
                     <p class="text-3xl font-bold text-gray-800">{{ $totalPanggilan }}</p>
                 </div>
 
-                <div class="bg-green-50 border border-green-200 p-5 rounded-lg">
+                <div class="bg-red-50 border shadow-sm border-red-200 p-5 rounded-lg">
                     <h4 class="text-sm text-gray-500 mb-1">Panggilan Prank </h4>
-                    <p class="text-xl font-bold text-green-700">
+                    <p class="text-xl font-bold text-red-700">
                         {{ $jumlahPrank }} ({{ number_format(($jumlahPrank / max($totalPanggilan, 1)) * 100, 2) }}%)
                     </p>
                 </div>
 
-                <div class="bg-red-50 border border-red-200 p-5 rounded-lg">
+                <div class="bg-green-50 border shadow-sm border-green-200 p-5 rounded-lg">
                     <h4 class="text-sm text-gray-500 mb-1">Panggilan Pengaduan </h4>
-                    <p class="text-xl font-bold text-red-700">
+                    <p class="text-xl font-bold text-green-700">
                         {{ $jumlahPengaduan }} ({{ number_format(($jumlahPengaduan / max($totalPanggilan, 1)) * 100, 2) }}%)
+                    </p>
+                </div>
+                <div class="bg-blue-100 border shadow-sm border-red-200 p-5 rounded-lg">
+                    <h4 class="text-sm text-gray-500 mb-1">Panggilan Pengaduan </h4>
+                    <p class="text-xl font-bold ">
+                        {{ $jumlahInformasi }} ({{ number_format(($jumlahInformasi / max($totalPanggilan, 1)) * 100, 2) }}%)
                     </p>
                 </div>
             </div>
