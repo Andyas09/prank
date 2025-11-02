@@ -23,28 +23,34 @@ class AdminLoginController extends Controller
         $request->validate([
             'username' => 'required',
             'password' => 'required',
-            'cf-turnstile-response' => 'required',
+            // 'cf-turnstile-response' => 'required',
         ]);
 
-        $captchaResponse = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-            'secret' => env('TURNSTILE_SECRET_KEY'),
-            'response' => $request->input('cf-turnstile-response'),
-            'remoteip' => $request->ip(),
-        ]);
+        // $captchaResponse = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+        //     'secret' => env('TURNSTILE_SECRET_KEY'),
+        //     'response' => $request->input('cf-turnstile-response'),
+        //     'remoteip' => $request->ip(),
+        // ]);
 
-        if (!$captchaResponse->json('success')) {
-            return back()->withErrors(['captcha' => 'Verifikasi CAPTCHA gagal, silakan coba lagi.']);
-        }
+        // if (!$captchaResponse->json('success')) {
+        //     return back()->withErrors(['captcha' => 'Verifikasi CAPTCHA gagal, silakan coba lagi.']);
+        // }
 
         $admin = Admin::where('username', $request->username)->first();
 
         if ($admin && Hash::check($request->password, $admin->password)) {
             Auth::guard('admin')->login($admin);
-            return redirect()->route('panggilan.pengaduan');
+            return redirect()
+                ->route('panggilan.pengaduan')
+                ->with('success', 'Selamat datang, ' . $admin->username . '!');
         }
 
-        return back()->withErrors(['login' => 'Username atau password salah']);
+
+        return back()->withErrors(['login' => 'Username atau password salah!']);
     }
+
+
+
 
     public function logout(Request $request)
     {
@@ -53,6 +59,7 @@ class AdminLoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/'); // kembali ke halaman utama atau login
+        return redirect('/')
+            ->with('logout_success', 'Anda telah berhasil logout.');
     }
 }

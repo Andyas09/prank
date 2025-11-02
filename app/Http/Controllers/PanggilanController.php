@@ -183,18 +183,16 @@ class PanggilanController extends Controller
     {
         $data = Excel::toArray([], $file)[0];
 
-        // Ambil header dari baris kedua (index 1)
         $header = array_map(function ($col) {
-            $col = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $col); // bersihkan karakter tak terlihat
-            $col = strtolower(str_replace([' ', '.', '-'], '_', trim($col))); // ubah jadi snake_case
+            $col = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $col); 
+            $col = strtolower(str_replace([' ', '.', '-'], '_', trim($col))); 
             return $col;
-        }, $data[1]); // Baris header
+        }, $data[1]); 
 
         $cleaned = [];
 
-        // Gabungkan data dari baris ketiga (index 2)
         foreach (array_slice($data, 2) as $row) {
-            if (empty($row[1]) || empty($row[3])) continue; // validasi no_laporan & nomor hp
+            if (empty($row[1]) || empty($row[3])) continue; 
 
             $item = [];
             foreach ($header as $i => $col) {
@@ -208,7 +206,6 @@ class PanggilanController extends Controller
             return back()->withErrors(['error' => 'Kolom "Tanggal Laporan" tidak ditemukan. Pastikan header berada di baris ke-2 dan sesuai.']);
         }
 
-        // Kelompokkan dan simpan data
         $grouped = collect($cleaned)->groupBy('nomor_hp')->map(function ($group) {
             $jumlah = $group->count();
 
@@ -221,7 +218,7 @@ class PanggilanController extends Controller
                 try {
                     $carbonDate = Carbon::createFromFormat('d/m/Y', $excelDate)->startOfDay();
                 } catch (\Exception $e2) {
-                    $carbonDate = now(); // fallback jika semua gagal
+                    $carbonDate = now(); 
                 }
             }
 
@@ -235,8 +232,8 @@ class PanggilanController extends Controller
                 'status'           => $group->first()['status'] ?? 'Belum Ditangani',
                 'petugas'          => '-',
                 'jumlah_panggilan' => $jumlah,
-                'dokumentasi'      => '-', // default
-                'keterangan'       => '-',  // default
+                'dokumentasi'      => '-',
+                'keterangan'       => '-',  
             ];
         });
 

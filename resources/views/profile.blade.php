@@ -19,41 +19,6 @@
             pointer-events: none;
         }
 
-        .sidebar {
-            width: 200px;
-            background-color: #7a9bd7;
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            padding: 20px;
-            color: white;
-            height: 100vh;
-        }
-
-        .sidebar .button,
-        .logout-btn {
-            display: block;
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: none;
-            background-color: white;
-            color: #7a9bd7;
-            border-radius: 5px;
-            font-weight: bold;
-            cursor: pointer;
-            text-align: center;
-            text-decoration: none;
-        }
-
-        .logout-btn {
-            background-color: #45649d;
-            color: white;
-            position: absolute;
-            bottom: 20px;
-            width: calc(100% - 40px);
-        }
-
         .main {
             margin-left: 200px;
             padding: 60px 80px;
@@ -74,7 +39,6 @@
             text-align: center;
             color: white;
         }
-
 
         .profile-card img {
             width: 60px;
@@ -211,66 +175,17 @@
             color: white;
         }
 
-        /* .bi-person-fill{
-            border: 1px solid #4669a5;
-        } */
-        /* @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95);
-            }
-
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        } */
-
         @media screen and (max-width: 768px) {
-
 
             .main {
                 margin-left: 0;
                 padding: 20px 15px;
             }
 
-            .sidebar {
-                width: 95%;
-                height: 10%;
-                top: 87%;
-                left: 2.5%;
-                padding: 15px;
-                display: flex;
-                justify-content: space-between;
-                flex-direction: column;
-                align-items: center;
-                z-index: 50;
-                border-radius: 15px;
-            }
-
             .main-content {
                 margin-left: 0;
                 padding: 20px 10px;
                 margin-top: 2rem;
-
-            }
-
-            .navigasi {
-                width: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 30px;
-                background-color: transparent;
-                position: absolute;
-                bottom: -2px;
-
-            }
-
-            .navigasi a {
-                font-size: 12px;
-                position: relative;
-                bottom: 0.4rem;
 
             }
 
@@ -299,11 +214,6 @@
                 margin-top: 0;
                 margin-bottom: 14px;
                 font-size: 12px !important;
-            }
-
-
-            #dropdown-menu {
-                bottom: 3rem !important;
             }
 
             .profile {
@@ -345,60 +255,7 @@
 <body>
     <!-- Wrapper untuk seluruh konten yang diblur -->
     <div id="page-wrapper">
-        <div class="sidebar ">
-            <div class="flex align-items-center flex-col logo-polda-head">
-                <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo">
-                <p class="font-bold text-sm ">BID TIK</p>
-            </div>
-            <div class="mt-20 navigasi">
-                <div class="relative inline-block text-left mt-6 panggilan-btn" x-data="{ open: false }">
-                    <!-- Button -->
-                    <button onclick="toggleDropdownNav()"
-                        class="inline-flex bg-white items-center gap-2 px-4 md:px-11 py-2.5 md:py-3 text-[13px] md:text-sm text-[#7a9bd7] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
-                        Panggilan
-                        <svg id="dropdown-icon" class="w-5 h-5 transition-transform absolute right-4 " xmlns="http://www.w3.org/2000/svg" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-
-                    <!-- Menu -->
-                    <div id="dropdown-menu"
-                        class="absolute z-50 left-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg scale-95 opacity-0 pointer-events-none transform transition-all duration-200 origin-top-left">
-                        <ul class="py-3">
-                            <li>
-                                <a href="{{ route('panggilan.prank') }}"
-                                    class="block px-5 py-2 text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-all rounded-md">
-                                    📞 Prank
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('panggilan.pengaduan') }}"
-                                    class="block px-5 py-2 text-sm text-gray-700 hover:bg-yellow-100 hover:text-yellow-700 transition-all rounded-md">
-                                    📝 Pengaduan
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('panggilan.informasi') }}"
-                                    class="block px-5 py-2 text-sm text-gray-700 hover:bg-green-100 hover:text-green-700 transition-all rounded-md">
-                                    ℹ️ Informasi
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-
-                <a href="{{ asset('/laporan') }}" class="button laporan-btn  text-center text-decoration-none ">Laporan</a>
-
-                <form action="{{ route('admin.logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="logout-btn text-center text-decoration-none">Logout</button>
-                </form>
-            </div>
-        </div>
-
-
+        <x-sidebar />
         <div class="main z-0">
             <h1 class="font-bold text-2xl">Profile</h1>
             <div class="profile-card">
@@ -426,10 +283,10 @@
                     </div>
                 </div>
                 <div class="popup-body">
-                    <label>Username</label>
+                    <label>Nama Pengguna</label>
                     <input type="text" name="username" value="{{ $admin->username }}" required>
 
-                    <label>Password</label>
+                    <label>Kata Sandi</label>
                     <div class="password-wrapper">
                         <input type="password" name="password" id="passwordField" placeholder="Biarkan kosong jika tidak diubah">
                         <span onclick="togglePassword()"><i class="bi bi-eye-fill relative bottom-2"></i></span>

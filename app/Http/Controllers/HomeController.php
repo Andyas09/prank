@@ -145,7 +145,7 @@ class HomeController extends Controller
         $latest = Panggilan::orderByDesc('waktu_laporan')->first();
 
         $periode = $latest
-            ? \Carbon\Carbon::parse($latest->waktu_laporan)->translatedFormat('F Y') // contoh: Juli 2025
+            ? \Carbon\Carbon::parse($latest->waktu_laporan)->translatedFormat('F Y') 
             : 'Tidak Ada Data';
 
 

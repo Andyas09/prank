@@ -118,8 +118,6 @@ class LaporanController extends Controller
     }
 
 
-
-
     public function exportExcel(Request $request)
     {
         $kategori = $request->kategori ?? 'Prank';

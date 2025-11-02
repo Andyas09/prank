@@ -4,29 +4,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>PrankBuster</title>
-
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-
-
     <link rel="icon" type="image/png" href="{{ asset('img/Logo.png') }}">
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <style>
-        /* header {
-            background-image: url('{{ asset(' img/image.png') }}');
-            height: 15rem;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-size: 100%;
-        } */
-
         body {
             background-color: #F8FAFC;
         }
@@ -43,7 +27,6 @@
             width: 100%;
             z-index: 10;
             pointer-events: none;
-
         }
 
         header {
@@ -61,7 +44,6 @@
             gap: 35px;
             flex-wrap: wrap;
             width: 100%;
-
         }
 
         .card {
@@ -71,6 +53,7 @@
             text-align: center;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             width: 12.5rem;
+            border: none;
 
         }
 
@@ -127,11 +110,11 @@
         }
 
         .login {
-            position: relative;
-            bottom: 10rem;
-            z-index: 4;
-            left: 45%;
-            pointer-events: visible;
+            position: absolute;
+            top: 0.3rem;
+            right: 2rem;
+            z-index: 10;
+            pointer-events: auto;
         }
 
         .bidtik-title {
@@ -151,8 +134,6 @@
             width: 50%;
             height: 300px;
         }
-
-
 
         @media screen and (max-width: 768px) {
 
@@ -175,15 +156,11 @@
                 border-top-right-radius: 20px;
                 border-top-left-radius: 20px;
                 bottom: 1rem;
-
             }
-
-
 
             .logo-bidtik {
                 width: 1rem;
                 position: relative;
-
             }
 
             .bidtik-title {
@@ -243,7 +220,7 @@
             </button>
         </div>
         <div class="welcome-header d-flex flex-column align-items-center justify-content-center text-center">
-            <img class="logo-bidtik mb-2" src="{{ asset('img/logo.png') }}" alt="">
+            <img class="logo-bidtik mb-2" src="{{ asset('img/Logo.png') }}" alt="">
             <h6 class="text-white bidtik-title fw-bold ">BIDTIK</h6>
             <h1 class="text-white title-welcome mt-3 fw-bold ">Selamat Datang Di PrankBuster</h1>
 
@@ -257,7 +234,7 @@
         <div>
             <div class="ranking">
                 @if ($rankingPrank->isNotEmpty())
-                <h2 class="fw-bold sm:text-center sm:text-[12px] md:text-start judul-rangking" style="color: #4665A4;">
+                <h2 class="fw-bold text-center sm:text-[12px] md:text-start judul-rangking" style="color: #4665A4;">
                     Rangking Telepon Prank Periode {{ $periode }}
                 </h2>
                 @else
@@ -265,8 +242,6 @@
                     Rangking Telepon Prank Periode -
                 </h2>
                 @endif
-
-
                 <div class="cards grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                     @forelse ($rankingPrank as $index => $item)
                     <div
@@ -326,7 +301,7 @@
                     </p>
                 </div>
                 <div class="bg-blue-100 border shadow-sm border-red-200 p-5 rounded-lg">
-                    <h4 class="text-sm text-gray-500 mb-1">Panggilan Pengaduan </h4>
+                    <h4 class="text-sm text-gray-500 mb-1">Panggilan Informasi </h4>
                     <p class="text-xl font-bold ">
                         {{ $jumlahInformasi }} ({{ number_format(($jumlahInformasi / max($totalPanggilan, 1)) * 100, 2) }}%)
                     </p>
@@ -335,9 +310,7 @@
 
 
         </div>
-        <!-- Grid Chart Utama -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <!-- Kategori Chart -->
             <div class="bg-white shadow-md rounded-2xl p-5">
                 <h3 class="text-sm font-semibold text-gray-700 mb-3">Distribusi Kategori Panggilan</h3>
                 <div class="h-64">
@@ -363,13 +336,6 @@
         </div>
 
     </section>
-
-
-
-
-
-
-
 
     <!-- POPUP -->
     <div id="popupCard" class="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 hidden">
@@ -412,8 +378,12 @@
         </div>
     </div>
 
+    <footer class="bg-[#809DD9] text-center text-white p-4">
+        <p class="fw-bold">&copy; 2025 BIDTIK. All Rights Reserved.</p>
+    </footer>
 
-    <!-- Chart.js CDN harus diletakkan sebelum semua script yang menggunakan Chart -->
+
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- popup js -->
@@ -450,7 +420,6 @@
             }
         });
     </script>
-
 
 
     <script>
@@ -596,8 +565,19 @@
 
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @if (session('logout_success'))
+    <script>
+        Swal.fire({
+            icon: 'info',
+            title: 'Logout Berhasil!',
+            text: '{{ session("logout_success") }}',
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true
+        });
+    </script>
+    @endif
 </body>
 
 </html>

@@ -11,6 +11,7 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
     <style>
         body {
             background: #fff;
@@ -42,7 +43,7 @@
         }
 
         .login-box {
-            background: #7d9dd8;
+            background: #809DD9;
             padding: 40px 30px;
             border-radius: 15px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
@@ -71,8 +72,13 @@
             padding: 10px;
             border: none;
             border-radius: 6px;
-            background-color: white !important;
-            /* <- ini abu-abu */
+            background-color: #E8F0FE !important;
+        }
+
+
+        .input-group input::placeholder {
+            font-style: italic;
+            font-weight: lighter;
         }
 
         .input-group input:focus {
@@ -126,44 +132,64 @@
         }
 
         @media screen and (min-width: 768px) {
-            body{
-                padding:2rem;
+            body {
+                padding: 2rem;
             }
 
         }
     </style>
 </head>
 
-<body >
-
+<body>
     <div class="container">
         <div class="logo">
-            <img class="logo-bidtik mb-2" src="{{ asset('img/logo.png') }}" alt="">
+            <img class="logo-bidtik mb-2" src="{{ asset('img/Logo.png') }}" alt="">
             <div class="logo-text text-center">BID TIK</div>
         </div>
         <div class="login-box" class="md:w-full ">
-            <h2 class="text-center fw-bold">Login Account</h2>
+            <h2 class="text-center fw-bold">Masuk Akun</h2>
             <form action="{{ route('admin.login.submit') }}" method="POST">
                 @csrf
                 <div class="input-group">
-                    <label>Username</label>
+                    <label>Nama Pengguna</label>
                     <input type="text" name="username" placeholder="Masukkan username anda..." required>
                 </div>
                 <div class="input-group password">
-                    <label>Password</label>
+                    <label>Kata Sandi</label>
                     <input type="password" name="password" placeholder="Masukkan password anda..." required>
                 </div>
-                <div class="mb-3">
+                <!-- <div class="mb-3">
                     <div class="cf-turnstile" data-sitekey="{{ env('TURNSTILE_SITE_KEY') }}"></div>
                 </div>
-                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-                <button class="login-button" type="submit">LOGIN</button>
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script> -->
+
+
+                <button class="login-button" type="submit">Masuk</button>
                 @error('login')
-                <div style="color:red;">{{ $message }}</div>
+                <div style="color:#C04E4E; font-weight: 500; margin-top: 10px;">{{ $message }}!</div>
                 @enderror
             </form>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @if (session('success'))
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil Login!',
+            text: '{{ session("success") }}',
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true
+        });
+    </script>
+    @endif
+
+
+
+
 
 </body>
 
