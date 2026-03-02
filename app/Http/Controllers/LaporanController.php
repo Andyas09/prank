@@ -114,6 +114,14 @@ class LaporanController extends Controller
             'tanggal_akhir' => $request->end_date,
         ])->setPaper('A4', 'landscape');
 
+        AuditService::log(
+            'EXPORT_PDF',
+            'Laporan',
+            null,
+            null,
+            ['kategori'=>$kategori]
+        );
+        
         return $pdf->download('laporan-panggilan-' . $namaKategori . '.pdf');
     }
 
@@ -145,6 +153,19 @@ class LaporanController extends Controller
 
         // 🔠 Buat nama file
         $namaKategori = implode('-', array_map('strtolower', $kategori));
+
+        AuditService::log(
+            'EXPORT_EXCEL',
+            'Laporan',
+            null,
+            null,
+            [
+                'kategori' => $kategori,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'filename' => 'laporan-panggilan-' . $namaKategori . '.xlsx'
+            ]
+        );
 
         return Excel::download(
             new LaporanExport($kategori, $startDate, $endDate),

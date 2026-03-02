@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
     <title>Kelola Data Telepon</title>
     <link rel="icon" type="image/png" href="{{ asset('img/Logo.png') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
@@ -212,7 +211,6 @@
 <body>
 
     <x-sidebar />
-
     <div class="main-content">
         <div class="kelola-head z-10 shadow-md md:shadow-none">
             <img src="{{ asset('img/logo.png') }}" alt="" class="object-cover w-12 logo-2">
@@ -222,8 +220,6 @@
         <div class="table-container">
             <p class="text-[#4665A4] relative left-4 italic text-[13px] text-fw-bold">Total Data : <b>{{ $totalInformasi }}</b></p>
             <div class="top-bar w-full px-4 py-2 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
-
-                <!-- Search Input -->
                 <form method="GET" action="{{ route('panggilan.informasi') }}" class="w-full sm:w-1/2 relative mb-4">
                     <input
                         type="text"
@@ -231,38 +227,31 @@
                         value="{{ request('search') }}"
                         placeholder="Search..."
                         class="cari w-full pl-4 pr-10 py-2 rounded shadow text-sm border border-gray-300 focus:outline-none" />
-                    <span class="absolute top-2 right-3 text-gray-400">
-                        <i class="bi bi-search"></i>
-                    </span>
+                    <button class="absolute right-0 top-0 mt-2 mr-3">
+                        <span class="text-gray-400">
+                            <i class="bi bi-search"></i>
+                        </span>
+                    </button>
                 </form>
-
-
-                <!-- filter bulan -->
                 <form method="GET" class="w-full mb-4 sm:w-auto flex flex-col sm:flex-row gap-2 items-start sm:items-center">
                     <input
                         type="date"
                         name="start_date"
                         value="{{ request('start_date') }}"
                         class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
-
                     <span class="text-gray-500">-</span>
-
                     <input
                         type="date"
                         name="end_date"
                         value="{{ request('end_date') }}"
                         class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-auto">
-
                     <button
                         type="submit"
                         class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm w-full sm:w-auto">
                         Filter
                     </button>
                 </form>
-
-
             </div>
-
             <div class="overflow-x-auto">
                 <table class="mb-2 min-w-full text-sm text-left border">
                     <thead class="bg-[#809DD9] text-white">
@@ -339,16 +328,11 @@
                         @endforelse
                     </tbody>
                 </table>
-
-
             </div>
             <div class="sm:overflow-x-none justify-content-end  w-[11rem] flex  mt-4 gap-2 relative left-36 sm:left-[82%]">
                 {{ $panggilans->appends(request()->query())->links('pagination::tailwind') }}
             </div>
-
-
             <div class="mt-2 flex flex-wrap items-start gap-6 sm:gap-10 ">
-                <!-- Kolom Input -->
                 <div class="flex  justify-center flex-col align-items-center gap-7 sm:flex-row">
                     @auth('admin')
                     @if(auth('admin')->user()->role === 'admin')
@@ -363,12 +347,10 @@
                     @endif
                     @endauth
                     <div class="flex flex-col">
-                        <label for="tambah-telepon" class="font-medium text-sm mb-1">Tambah Panggilan</label>
+                        <label for="tambah-telepon" class="font-medium text-sm mb-1 text-black">Tambah Panggilan</label>
                         <button onclick="toggleModal()" id="tambah-telepon" class="bg-[#809DD9] text-white p-2.5 rounded-lg shadow-lg w-60">Tambah</button>
                     </div>
                 </div>
-
-                <!-- Tombol Unduh -->
                 <div class="relative top-1 md:top-6 flex  flex-row md:flex-row sm:items-end gap-3 sm:gap-4">
                     <a href="{{ route('panggilan.export.pdf', [
                             'start_date' => request('start_date'),
@@ -383,89 +365,63 @@
                         class="bg-green-600 px-4 py-2 text-white text-center rounded text-sm shadow-lg flex items-center justify-center">
                         <i class="bi bi-file-spreadsheet-fill mr-2"></i> Unduh Excel
                     </a>
-
                 </div>
             </div>
         </div>
 
 
         <!-- Modal edit -->
-        <div id="editModal" class="fixed inset-0 p-4 sm:p-20 overflow-y-auto backdrop-blur-sm bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
+        <div id="editModal" class="fixed inset-0 p-4 sm:p-20 overflow-y-auto bg-black bg-opacity-40 backdrop-blur-sm flex items-center justify-center z-50 hidden">
             <div class="bg-[#809DD9] p-6 rounded shadow-lg w-full max-w-lg relative top-16 mt-96">
-                <h2 class="text-xl font-bold mb-4 text-white">Edit Laporan</h2>
-
-                <form id="editForm" " method=" POST" enctype="multipart/form-data">
+                <h2 class="text-xl font-bold mb-4 text-white">Edit Panggilan</h2>
+                <form id="editForm" class="" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
-
                     <input type="hidden" name="id" id="edit-id">
-
-                    <!-- No Laporan -->
                     <div class="mb-3">
                         <label class="block mb-1">No Laporan</label>
-                        <input type="text" name="no_laporan" id="edit-no_laporan" class="w-full border px-3 py-2 rounded">
+                        <input type="text" name="no_laporan" id="edit-no_laporan" class="w-full border px-3 py-2 rounded " required>
                     </div>
-
-                    <!-- Nomor Telepon -->
                     <div class="mb-3">
                         <label class="block mb-1">Nomor Telepon</label>
-                        <input type="text" name="nomor_telepon" id="edit-nomor_telepon" class="w-full border px-3 py-2 rounded">
+                        <input type="text" name="nomor_telepon" id="edit-nomor_telepon" class="w-full border px-3 py-2 rounded" required>
                     </div>
-
-                    <!-- Jumlah Panggilan -->
                     <div class="mb-3">
                         <label class="block mb-1">Jumlah Panggilan</label>
-                        <input type="number" name="jumlah_panggilan" id="edit-jumlah_panggilan" class="w-full border px-3 py-2 rounded">
+                        <input type="number" name="jumlah_panggilan" id="edit-jumlah_panggilan" class="w-full border px-3 py-2 rounded" required>
                     </div>
-
-                    <!-- Nama Pelapor -->
                     <div class="mb-3">
                         <label class="block mb-1">Nama Pelapor</label>
-                        <input type="text" name="nama_pelapor" id="edit-nama_pelapor" class="w-full border px-3 py-2 rounded">
+                        <input type="text" name="nama_pelapor" id="edit-nama_pelapor" class="w-full border px-3 py-2 rounded" required>
                     </div>
-
-                    <!-- Waktu Laporan -->
                     <div class="mb-3">
                         <label class="block mb-1">Waktu Laporan</label>
-                        <input type="datetime-local" name="waktu_laporan" id="edit-waktu_laporan" class="w-full border px-3 py-2 rounded">
+                        <input type="datetime-local" name="waktu_laporan" id="edit-waktu_laporan" class="w-full border px-3 py-2 rounded" required>
                     </div>
-
-                    <!-- Kategori -->
                     <div class="mb-3">
                         <label class="block mb-1">Kategori</label>
-                        <select name="kategori" id="edit-kategori" class="w-full border px-3 py-2 rounded">
+                        <select name="kategori" id="edit-kategori" class="w-full border px-3 py-2 rounded" required>
                             <option value="Prank">Prank</option>
                             <option value="Pengaduan">Pengaduan</option>
                             <option value="Informasi">Informasi</option>
                         </select>
-
                     </div>
-
-                    <!-- Status -->
                     <div class="mb-3">
                         <label class="block mb-1">Status</label>
-                        <input type="text" name="status" id="edit-status" class="w-full border px-3 py-2 rounded">
+                        <input type="text" name="status" id="edit-status" class="w-full border px-3 py-2 rounded" required>
                     </div>
-
-                    <!-- Petugas -->
                     <div class="mb-3">
                         <label class="block mb-1">Petugas</label>
-                        <input type="text" name="petugas" id="edit-petugas" class="w-full border px-3 py-2 rounded">
+                        <input type="text" name="petugas" id="edit-petugas" class="w-full border px-3 py-2 rounded" required>
                     </div>
-
-                    <!-- Upload Dokumentasi -->
                     <div class="mb-3">
                         <label class="block mb-1">Upload Dokumentasi</label>
-                        <input type="file" name="dokumentasi" class="w-full bg-white border px-3 py-2 rounded">
+                        <input type="file" name="dokumentasi" class="w-full border px-3 py-2 rounded bg-[#ffffff] text-black">
                     </div>
-
-                    <!-- Dokumentasi Preview -->
                     <div class="mb-3">
                         <label class="block mb-1">Dokumentasi</label>
                         <img id="edit-dokumentasi-preview" src="" alt="Dokumentasi" class="w-20 h-20 object-cover rounded">
-
                     </div>
-                    <!-- Blokir -->
                     <div class="mb-3">
                         <label class="block mb-1">Blokir</label>
                         <a href="#" id="btn-blokir" onclick="blokirLaporan()" class="inline-block text-stone-500 bg-stone-200 p-2 rounded-lg hover:bg-stone-300" title="Blokir">
@@ -473,25 +429,22 @@
                         </a>
                         <span id="blokir-terblokir" class="hidden inline-block text-red-600 font-semibold">Sudah Diblokir</span>
                     </div>
-
-                    <!-- Keterangan -->
                     <div class="mb-3">
                         <label class="block mb-1">Keterangan</label>
-                        <textarea name="keterangan" id="edit-keterangan" class="w-full border px-3 py-2 rounded"></textarea>
+                        <textarea name="keterangan" id="edit-keterangan" class="w-full border px-3 py-2 rounded" required></textarea>
                     </div>
-
-                    <!-- Tombol -->
                     <div class="flex justify-end gap-2">
                         <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded hover:text-white">
                             Batal
                         </button>
-                        <button type="submit" class="px-4 py-2 bg-white font-semibold text-[#809DD9]  rounded">
+                        <button type="submit" class="px-4 py-2 bg-white text-[#809DD9] font-semibold rounded">
                             Simpan
                         </button>
                     </div>
                 </form>
             </div>
         </div>
+
 
         <!-- pop up tambah data -->
         <div id="modal" class="fixed inset-0    bg-black bg-opacity-40 backdrop-blur-sm flex items-center justify-center z-50 hidden">

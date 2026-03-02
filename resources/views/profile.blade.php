@@ -14,11 +14,6 @@
             margin: 0;
         }
 
-        .blur {
-            filter: blur(5px);
-            pointer-events: none;
-        }
-
         .main {
             margin-left: 200px;
             padding: 60px 80px;
@@ -40,11 +35,6 @@
             color: white;
         }
 
-        .profile-card img {
-            width: 60px;
-            margin-bottom: 10px;
-        }
-
         .profile-card input {
             width: 100%;
             padding: 12px;
@@ -57,7 +47,7 @@
         }
 
         .edit-btn {
-            background-color: #4669a5;
+            background-color: #4665A4;
             border: none;
             color: white;
             padding: 10px 20px;
@@ -75,15 +65,20 @@
 
         .popup {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             display: none;
             justify-content: center;
             align-items: center;
-            background-color: rgba(0, 0, 0, 0.4);
             z-index: 999;
+        }
+
+        .popup-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1;
         }
 
         .popup-content {
@@ -93,6 +88,19 @@
             overflow: hidden;
             animation: fadeIn 0.3s ease;
             position: relative;
+            z-index: 2;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .popup-header {
@@ -117,10 +125,8 @@
             bottom: -35px;
             left: 50%;
             transform: translateX(-50%);
-            border: 4px solid white;
             border: 2px solid #939A9C;
         }
-
 
         .popup-body {
             padding: 60px 30px 30px;
@@ -157,7 +163,7 @@
 
         .save-btn {
             width: 100%;
-            background-color: #6d95df;
+            background-color: #809DD9;
             color: white;
             padding: 10px;
             border: none;
@@ -176,84 +182,19 @@
         }
 
         @media screen and (max-width: 768px) {
-
             .main {
                 margin-left: 0;
                 padding: 20px 15px;
             }
 
-            .main-content {
-                margin-left: 0;
-                padding: 20px 10px;
-                margin-top: 2rem;
-
-            }
-
-            .logo-polda-head {
-                display: none;
-            }
-
-            .button {
+            .popup-content {
                 width: 90%;
             }
-
-            .logout-btn {
-                position: relative;
-                width: 90%;
-                bottom: 6.5px;
-                font-size: 12px;
-
-            }
-
-            .laporan-btn {
-                width: 20% !important;
-                font-size: 13px !important;
-            }
-
-            .panggilan-btn {
-                margin-top: 0;
-                margin-bottom: 14px;
-                font-size: 12px !important;
-            }
-
-            .profile {
-                left: 0%;
-            }
-
-            a.bg-\[\#7a9bd7\] {
-                display: block;
-                margin-top: 20px;
-                text-align: center;
-            }
-
-            .kelola-head {
-                justify-content: space-between;
-                padding: 10px;
-                position: fixed;
-                height: 12% !important;
-                top: 0;
-                left: 0;
-                width: 100%;
-                background-color: white;
-                z-index: 4;
-            }
-
-            .logo-2 {
-                display: block;
-            }
-
-            .title {
-                position: relative;
-                top: 0.5rem;
-            }
-
-
         }
     </style>
 </head>
 
 <body>
-    <!-- Wrapper untuk seluruh konten yang diblur -->
     <div id="page-wrapper">
         <x-sidebar />
         <div class="main z-0">
@@ -261,19 +202,21 @@
             <div class="profile-card">
                 <div class="flex gap-5 items-center justify-center">
                     <i class="bi bi-person-circle text-6xl"></i>
-                    <h3 class="font-bold">Hallo Komputer</h3>
+                    <h3 class="font-bold">Hallo {{ $admin->username }}</h3>
                 </div><br>
-                <input type="text" name="name" value="{{ $admin->username }}" readonly>
-                <input type="password" value="********" readonly>
+                <input type="text" class="outline-none" name="name" value="{{ $admin->username }}" readonly>
+                <input type="password" class="outline-none" value="********" readonly>
                 <button class="edit-btn" onclick="openPopup()">Edit</button>
             </div>
         </div>
     </div>
 
-    <!-- Popup Container -->
+    <!-- Popup -->
     <form action="{{ route('profile.update') }}" method="POST">
         @csrf
         <div class="popup" id="editProfilePopup">
+            <div class="popup-overlay" onclick="closePopup()"></div>
+
             <div class="popup-content">
                 <div class="popup-header">
                     <h2 class="relative bottom-3">Edit Profile</h2>
@@ -289,7 +232,7 @@
                     <label>Kata Sandi</label>
                     <div class="password-wrapper">
                         <input type="password" name="password" id="passwordField" placeholder="Biarkan kosong jika tidak diubah">
-                        <span onclick="togglePassword()"><i class="bi bi-eye-fill relative bottom-2"></i></span>
+                        <span onclick="togglePassword()"><i class="bi bi-eye-fill relative bottom-2 text-gray-400 text-xl"></i></span>
                     </div>
 
                     <button type="submit" class="save-btn">Simpan</button>
@@ -298,46 +241,20 @@
         </div>
     </form>
 
-
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         function openPopup() {
             document.getElementById("editProfilePopup").style.display = "flex";
-            document.getElementById("page-wrapper").classList.add("blur");
         }
 
         function closePopup() {
             document.getElementById("editProfilePopup").style.display = "none";
-            document.getElementById("page-wrapper").classList.remove("blur");
         }
 
         function togglePassword() {
             const field = document.getElementById("passwordField");
             field.type = field.type === "password" ? "text" : "password";
         }
-    </script>
-
-    <script>
-        const menu = document.getElementById("dropdown-menu");
-        const icon = document.getElementById("dropdown-icon");
-        const button = document.querySelector('button[onclick="toggleDropdownNav()"]');
-
-        let isDropdownOpen = false;
-
-        function toggleDropdownNav() {
-            menu.classList.toggle("opacity-0");
-            menu.classList.toggle("pointer-events-none");
-            menu.classList.toggle("scale-95");
-            icon.classList.toggle("rotate-180");
-            isDropdownOpen = !isDropdownOpen;
-        }
-
-        // Tutup dropdown jika klik di luar
-        window.addEventListener('click', function(e) {
-            if (isDropdownOpen && !menu.contains(e.target) && !button.contains(e.target)) {
-                toggleDropdownNav();
-            }
-        });
     </script>
 
     @if(session('success'))
@@ -351,8 +268,6 @@
         });
     </script>
     @endif
-
-
 </body>
 
 </html>

@@ -23,18 +23,8 @@ class AdminLoginController extends Controller
         $request->validate([
             'username' => 'required',
             'password' => 'required',
-            // 'cf-turnstile-response' => 'required',
         ]);
 
-        // $captchaResponse = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-        //     'secret' => env('TURNSTILE_SECRET_KEY'),
-        //     'response' => $request->input('cf-turnstile-response'),
-        //     'remoteip' => $request->ip(),
-        // ]);
-
-        // if (!$captchaResponse->json('success')) {
-        //     return back()->withErrors(['captcha' => 'Verifikasi CAPTCHA gagal, silakan coba lagi.']);
-        // }
 
         $admin = Admin::where('username', $request->username)->first();
 

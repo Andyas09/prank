@@ -15,6 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\AuditService;
 
 
 
@@ -244,6 +245,13 @@ class PanggilanController extends Controller
                 $data
             );
         }
+        AuditService::log(
+            'IMPORT_EXCEL',
+            'Panggilan',
+            null,
+            null,
+            ['rows_imported' => count($grouped)]
+        );
 
         return back()->with('success', 'Data berhasil diproses dan disimpan ke database.');
     }
@@ -391,7 +399,7 @@ class PanggilanController extends Controller
         $panggilan = Panggilan::findOrFail($id);
 
         // Validasi input
-        $request->validate([
+        $request->validate(rules: [
             'no_laporan' => 'required',
             'nomor_telepon' => 'required',
             'jumlah_panggilan' => 'required|numeric',

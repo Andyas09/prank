@@ -32,6 +32,10 @@
         width: calc(100% - 40px);
     }
 
+    .logout-btn:hover {
+        background-color: #365080;
+    }
+
     .header {
         font-size: 24px;
         font-weight: bold;
@@ -100,7 +104,6 @@
     </div>
     <div class="mt-20 navigasi">
         <div class="relative inline-block text-left mt-6 panggilan-btn" x-data="{ open: false }">
-            <!-- Button -->
             <button onclick="toggleDropdownNav()"
                 class="inline-flex bg-white items-center gap-2 px-4 md:px-11 py-2.5 md:py-3 text-[13px] md:text-sm text-[#809DD9] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
                 Panggilan
@@ -109,8 +112,6 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </button>
-
-            <!-- Menu -->
             <div id="dropdown-menu"
                 class="absolute z-50 left-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg scale-95 opacity-0 pointer-events-none transform transition-all duration-200 origin-top-left">
                 <ul class="py-3">
@@ -135,10 +136,7 @@
                 </ul>
             </div>
         </div>
-
-
         <a href="{{ asset('/laporan') }}" class="button laporan-btn  text-center text-decoration-none ">Laporan</a>
-
         <form action="{{ route('admin.logout') }}" method="POST">
             @csrf
             <button type="submit" class="logout-btn text-center text-decoration-none">Keluar</button>
@@ -150,9 +148,7 @@
     const menu = document.getElementById("dropdown-menu");
     const icon = document.getElementById("dropdown-icon");
     const button = document.querySelector('button[onclick="toggleDropdownNav()"]');
-
     let isDropdownOpen = false;
-
     function toggleDropdownNav() {
         menu.classList.toggle("opacity-0");
         menu.classList.toggle("pointer-events-none");
@@ -160,8 +156,6 @@
         icon.classList.toggle("rotate-180");
         isDropdownOpen = !isDropdownOpen;
     }
-
-    // Tutup dropdown jika klik di luar
     window.addEventListener('click', function(e) {
         if (isDropdownOpen && !menu.contains(e.target) && !button.contains(e.target)) {
             toggleDropdownNav();

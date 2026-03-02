@@ -1,177 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login Page</title>
     <link rel="icon" type="image/png" href="{{ asset('img/Logo.png') }}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
-    <style>
-        body {
-            background: #fff;
-            margin: 0;
-            padding: 0;
-        }
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        .container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-        }
-
-        .logo {
-            margin-bottom: 20px;
-        }
-
-        .logo img {
-            width: 80px;
-        }
-
-        .logo-text {
-            font-weight: bold;
-            color: #4665A4;
-            font-size: 14px;
-            margin-top: 5px;
-        }
-
-        .login-box {
-            background: #809DD9;
-            padding: 40px 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        .login-box h2 {
-            color: white;
-            margin-bottom: 30px;
-        }
-
-        .input-group {
-            text-align: left;
-            margin-bottom: 15px;
-        }
-
-        .input-group label {
-            font-size: 13px;
-            color: white;
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 10px;
-            border: none;
-            border-radius: 6px;
-            background-color: #E8F0FE !important;
-        }
-
-
-        .input-group input::placeholder {
-            font-style: italic;
-            font-weight: lighter;
-        }
-
-        .input-group input:focus {
-            outline: none;
-            background-color: #e0e0e0;
-        }
-
-        .captcha {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #4665A4;
-            border-radius: 6px;
-            padding: 10px;
-            margin: 15px 0;
-            font-size: 12px;
-            color: white;
-            width: 70%;
-            height: 2.5rem;
-            position: relative;
-            left: 15%;
-        }
-
-        .login-button {
-            background: white;
-            color: #4665A4;
-            font-weight: bold;
-            border: none;
-            padding: 10px;
-            width: 100%;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        .login-button:hover {
-            background: #ddd;
-
-        }
-
-        .eye-icon {
-            position: absolute;
-            right: 10px;
-            top: 35px;
-            cursor: pointer;
-            color: #888E9A;
-        }
-
-        .input-group.password {
-            position: relative;
-        }
-
-        @media screen and (min-width: 768px) {
-            body {
-                padding: 2rem;
-            }
-
-        }
-    </style>
 </head>
 
-<body>
-    <div class="container">
-        <div class="logo">
-            <img class="logo-bidtik mb-2" src="{{ asset('img/Logo.png') }}" alt="">
-            <div class="logo-text text-center">BID TIK</div>
-        </div>
-        <div class="login-box" class="md:w-full ">
-            <h2 class="text-center fw-bold">Masuk Akun</h2>
-            <form action="{{ route('admin.login.submit') }}" method="POST">
-                @csrf
-                <div class="input-group">
-                    <label>Nama Pengguna</label>
-                    <input type="text" name="username" placeholder="Masukkan username anda..." required>
-                </div>
-                <div class="input-group password">
-                    <label>Kata Sandi</label>
-                    <input type="password" name="password" placeholder="Masukkan password anda..." required>
-                </div>
-                <!-- <div class="mb-3">
-                    <div class="cf-turnstile" data-sitekey="{{ env('TURNSTILE_SITE_KEY') }}"></div>
-                </div>
-                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script> -->
+<body class="flex flex-col items-center justify-center min-h-screen bg-white">
+    <div class="flex flex-col items-center mb-6 ">
+        <img src="{{ asset('img/Logo.png') }}" alt="Logo BID TIK" class="w-16 mb-2">
+        <h1 class="text-[#4665A4] font-bold text-sm tracking-wide ">BID TIK</h1>
+    </div>
+    <div class="bg-[#809DD9] p-5 rounded-2xl shadow-md w-80 sm:w-80 text-center">
+        <h2 class="text-white text-xl font-bold mb-9 mt-9">Masuk Akun</h2>
 
+        <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4">
+            @csrf
+            <div class="text-left">
+                <label class="block text-white text-sm mb-1">Nama Pengguna</label>
+                <input type="text" name="username"
+                    placeholder="Masukkan username anda..."
+                    required
+                    class="w-full px-3 py-2 outline-none rounded-md bg-[#E8F0FE] text-gray-700 placeholder:italic placeholder:font-normal focus:ring-blue-200">
+            </div>
+            <div class="text-left relative">
+                <label class="block text-white text-sm mb-1">Kata Sandi</label>
+                <input type="password" name="password"
+                    placeholder="Masukkan password anda..."
+                    required
+                    class="w-full px-3 outline-0 py-2 rounded-md bg-[#E8F0FE] text-gray-700 placeholder:italic placeholder:font-normal focus:ring-blue-200">
+                <i class="bi bi-eye-slash-fill absolute right-3 top-8 text-gray-400 cursor-pointer toggle-password"></i>
+            </div>
 
-                <button class="login-button" type="submit">Masuk</button>
-                @error('login')
-                <div style="color:#C04E4E; font-weight: 500; margin-top: 10px;">{{ $message }}!</div>
-                @enderror
-            </form>
-        </div>
+            <!-- Turnstile (opsional) -->
+            <!--
+            <div class="cf-turnstile" data-sitekey="{{ env('TURNSTILE_SITE_KEY') }}"></div>
+            -->
+
+            <!-- Tombol Login -->
+             <br>
+            <button type="submit"
+                class="w-full bg-white text-[#4665A4] mt-10 font-bold py-2 rounded-md hover:bg-gray-200 transition relative bottom-3">
+                Masuk
+            </button>
+
+            @error('login')
+            <div class="text-[#C04E4E] font-medium mt-2">{{ $message }}!</div>
+            @enderror
+        </form>
     </div>
 
+    <!-- SweetAlert -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     @if (session('success'))
@@ -187,10 +72,16 @@
     </script>
     @endif
 
+    <script>
+        const togglePassword = document.querySelector('.toggle-password');
+        const passwordInput = document.querySelector('input[name="password"]');
 
-
-
-
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            togglePassword.classList.toggle('bi-eye');
+            togglePassword.classList.toggle('bi-eye-slash-fill');
+        });
+    </script>
 </body>
-
 </html>

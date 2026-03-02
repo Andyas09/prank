@@ -193,8 +193,7 @@
 
 </head>
 
-<body class="">
-
+<body>
     <header class="position-relative">
         <div id="carouselExampleFade" class="carousel slide carousel-fade relative" data-bs-ride="carousel">
             <div class="carousel-inner">
@@ -268,32 +267,23 @@
                     @endforelse
                 </div>
             </div>
-
         </div>
     </section>
-
-
-
     <section class="p-4 overflow-x-hidden">
-        <!-- Judul Utama -->
         <h2 class="text-2xl relative left-8 font-bold text-[#4665A4] mb-6">Statistik Panggilan</h2>
 
         <div class="p-6 rounded-2xl ">
-
-            <!-- Statistik Ringkas -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-center mb-8">
                 <div class="bg-gray-300 shadow-sm border border-gray-200 p-5 rounded-lg">
                     <h4 class="text-sm text-gray-500 mb-1">Total Panggilan</h4>
                     <p class="text-3xl font-bold text-gray-800">{{ $totalPanggilan }}</p>
                 </div>
-
                 <div class="bg-red-50 border shadow-sm border-red-200 p-5 rounded-lg">
                     <h4 class="text-sm text-gray-500 mb-1">Panggilan Prank </h4>
                     <p class="text-xl font-bold text-red-700">
                         {{ $jumlahPrank }} ({{ number_format(($jumlahPrank / max($totalPanggilan, 1)) * 100, 2) }}%)
                     </p>
                 </div>
-
                 <div class="bg-green-50 border shadow-sm border-green-200 p-5 rounded-lg">
                     <h4 class="text-sm text-gray-500 mb-1">Panggilan Pengaduan </h4>
                     <p class="text-xl font-bold text-green-700">
@@ -307,8 +297,6 @@
                     </p>
                 </div>
             </div>
-
-
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div class="bg-white shadow-md rounded-2xl p-5">
@@ -317,16 +305,12 @@
                     <canvas id="kategoriChart"></canvas>
                 </div>
             </div>
-
-            <!-- Tren Bulanan -->
             <div class="bg-white shadow-md rounded-2xl p-5">
                 <h3 class="text-sm font-semibold text-gray-700 mb-3">Tren Bulanan Panggilan</h3>
                 <div class="h-64">
                     <canvas id="trenBulananChart"></canvas>
                 </div>
             </div>
-
-            <!-- Waktu Rawan -->
             <div class="bg-white shadow-md rounded-2xl p-5">
                 <h3 class="text-sm font-semibold text-gray-700 mb-3">Analisis Waktu Rawan Panggilan</h3>
                 <div class="h-64">
@@ -334,43 +318,28 @@
                 </div>
             </div>
         </div>
-
     </section>
 
-    <!-- POPUP -->
+    
     <div id="popupCard" class="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 hidden">
         <div class="bg-[#809DD9] p-6 rounded-xl w-[300px] shadow-xl text-white flex flex-col items-center gap-4 relative">
-
-            <!-- Tombol Tutup -->
             <button id="closePopup" class="absolute top-2 right-2 text-white text-xl">&times;</button>
-
-            <!-- ICON -->
             <div class="text-5xl">
                 <i class="bi bi-person-circle"></i>
             </div>
-
-            <!-- NAMA -->
             <h2 class="text-xl font-semibold" id="popupName">Pelapor</h2>
-
-            <!-- NOMOR TELEPON -->
             <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-md w-full justify-start">
                 <i class="bi bi-telephone-fill text-green-600"></i>
                 <span class="font-medium text-[#4665A4]" id="popupPhone">0824xxxxx</span>
             </div>
-
-            <!-- JUMLAH PANGGILAN -->
             <div class="flex items-center gap-2 bg-white text-red-600 px-4 py-2 rounded-md w-full justify-start">
                 <i class="bi bi-telephone-x-fill"></i>
                 <span class="font-medium text-[#4665A4]" id="popupCount">5 Panggilan</span>
             </div>
-
-            <!-- KATEGORI -->
             <div class="flex items-center gap-2 bg-white text-gray-700 px-4 py-2 rounded-md w-full justify-start">
                 <i class="bi bi-card-text"></i>
                 <span class="font-medium text-[#4665A4]" id="popupKategori">Prank</span>
             </div>
-
-            <!-- TANGGAL -->
             <div class="flex items-center gap-2 bg-white text-gray-700 px-4 py-2 rounded-md w-full justify-start">
                 <i class="bi bi-calendar-event-fill"></i>
                 <span class="font-medium text-[#4665A4]" id="popupDate">-</span>
@@ -386,7 +355,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- popup js -->
     <script>
         const popup = document.getElementById('popupCard');
         const closeBtn = document.getElementById('closePopup');
