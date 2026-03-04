@@ -107,8 +107,8 @@
             <button onclick="toggleDropdownNav()"
                 class="inline-flex bg-white items-center gap-2 px-4 md:px-11 py-2.5 md:py-3 text-[13px] md:text-sm text-[#809DD9] font-bold rounded-lg shadow focus:outline-none text-center  transition-all w-[8rem] md:w-[10rem] relative">
                 Panggilan
-                <svg id="dropdown-icon" class="w-5 h-5 transition-transform absolute right-4 " xmlns="http://www.w3.org/2000/svg" fill="none"
-                    viewBox="0 0 24 24" stroke="currentColor">
+                <svg id="dropdown-icon" class="w-5 h-5 transition-transform absolute right-4 "
+                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </button>
@@ -137,6 +137,10 @@
             </div>
         </div>
         <a href="{{ asset('/laporan') }}" class="button laporan-btn  text-center text-decoration-none ">Laporan</a>
+        @if(auth('admin')->check() && auth('admin')->user()->role === 'admin')
+            <a href="{{ route('audit_logs.index') }}" class="button laporan-btn  text-center text-decoration-none ">Log
+                Audit</a>
+        @endif
         <form action="{{ route('admin.logout') }}" method="POST">
             @csrf
             <button type="submit" class="logout-btn text-center text-decoration-none">Keluar</button>
@@ -156,7 +160,7 @@
         icon.classList.toggle("rotate-180");
         isDropdownOpen = !isDropdownOpen;
     }
-    window.addEventListener('click', function(e) {
+    window.addEventListener('click', function (e) {
         if (isDropdownOpen && !menu.contains(e.target) && !button.contains(e.target)) {
             toggleDropdownNav();
         }

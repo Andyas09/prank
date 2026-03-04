@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Services\AuditService;
+use App\Helpers\MachineLearningHelper;
 
 
 
@@ -185,15 +186,16 @@ class PanggilanController extends Controller
         $data = Excel::toArray([], $file)[0];
 
         $header = array_map(function ($col) {
-            $col = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $col); 
-            $col = strtolower(str_replace([' ', '.', '-'], '_', trim($col))); 
+            $col = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $col);
+            $col = strtolower(str_replace([' ', '.', '-'], '_', trim($col)));
             return $col;
-        }, $data[1]); 
+        }, $data[1]);
 
         $cleaned = [];
 
         foreach (array_slice($data, 2) as $row) {
-            if (empty($row[1]) || empty($row[3])) continue; 
+            if (empty($row[1]) || empty($row[3]))
+                continue;
 
             $item = [];
             foreach ($header as $i => $col) {
@@ -219,23 +221,33 @@ class PanggilanController extends Controller
                 try {
                     $carbonDate = Carbon::createFromFormat('d/m/Y', $excelDate)->startOfDay();
                 } catch (\Exception $e2) {
-                    $carbonDate = now(); 
+                    $carbonDate = now();
                 }
             }
 
-            return [
-                'no_laporan'       => $group->first()['no_laporan'],
-                'nama_pelapor'     => $group->first()['nama_pelapor'],
-                'nomor_telepon'    => trim($group->first()['nomor_hp']),
-                'diterima'         => $group->first()['diterima'],
-                'kategori'         => $group->first()['kategori'],
-                'waktu_laporan'    => $carbonDate->format('Y-m-d H:i:s'),
-                'status'           => $group->first()['status'] ?? 'Belum Ditangani',
-                'petugas'          => '-',
+            $item_kategori = [
+                'no_laporan' => $group->first()['no_laporan'],
+                'nama_pelapor' => $group->first()['nama_pelapor'],
+                'nomor_telepon' => trim($group->first()['nomor_hp']),
+                'diterima' => $group->first()['diterima'],
+                'kategori' => $group->first()['kategori'],
+                'waktu_laporan' => $carbonDate->format('Y-m-d H:i:s'),
+                'status' => $group->first()['status'] ?? 'Belum Ditangani',
+                'petugas' => '-',
                 'jumlah_panggilan' => $jumlah,
-                'dokumentasi'      => '-',
-                'keterangan'       => '-',  
+                'dokumentasi' => '-',
+                'keterangan' => '-',
             ];
+
+            // Prediksi Kategori dengan ML untuk data baru selain Informasi
+            if (strtolower($item_kategori['kategori']) !== 'informasi') {
+                $prediksi = MachineLearningHelper::predictKategori($jumlah, $item_kategori['nomor_telepon']);
+                if ($prediksi === 'Prank' || $prediksi === 'Pengaduan') {
+                    $item_kategori['kategori'] = $prediksi;
+                }
+            }
+
+            return $item_kategori;
         });
 
         // Simpan atau update ke DB
@@ -275,18 +287,19 @@ class PanggilanController extends Controller
                 $start = true;
             }
 
-            if (!$start || empty($line)) continue;
+            if (!$start || empty($line))
+                continue;
 
             // Cocokkan pola regex dari kanan ke kiri untuk akurasi tinggi
             if (preg_match('/^\d+\s+(\d+)\s+(.*?)\s+(\+?\d+)\s+(Prank|Pengaduan|Informasi)\s+([A-Z\s]+)\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})\s+(.+)$/', $line, $match)) {
-                $no_laporan    = $match[1];
-                $nama_pelapor  = $match[2];
-                $nomor_hp      = $match[3];
-                $kategori      = $match[4];
-                $diterima      = trim($match[5]);
-                $tanggal       = $match[6];
-                $jam           = $match[7];
-                $status        = trim($match[8]);
+                $no_laporan = $match[1];
+                $nama_pelapor = $match[2];
+                $nomor_hp = $match[3];
+                $kategori = $match[4];
+                $diterima = trim($match[5]);
+                $tanggal = $match[6];
+                $jam = $match[7];
+                $status = trim($match[8]);
 
                 try {
                     $waktu = \Carbon\Carbon::createFromFormat('d/m/Y H:i', $tanggal . ' ' . $jam);
@@ -295,12 +308,12 @@ class PanggilanController extends Controller
                 }
 
                 $data[] = [
-                    'no_laporan'    => $no_laporan,
-                    'nama_pelapor'  => $nama_pelapor,
+                    'no_laporan' => $no_laporan,
+                    'nama_pelapor' => $nama_pelapor,
                     'nomor_telepon' => $nomor_hp,
-                    'kategori'      => $kategori,
-                    'diterima'      => $diterima,
-                    'status'        => $status,
+                    'kategori' => $kategori,
+                    'diterima' => $diterima,
+                    'status' => $status,
                     'waktu_laporan' => $waktu->format('Y-m-d H:i:s'),
                 ];
             }
@@ -311,19 +324,28 @@ class PanggilanController extends Controller
             $jumlah = $group->count();
             $first = $group->first();
 
-            return [
-                'no_laporan'       => $first['no_laporan'],
-                'nama_pelapor'     => $first['nama_pelapor'],
-                'nomor_telepon'    => $first['nomor_telepon'],
-                'kategori'         => $first['kategori'],
-                'diterima'         => $first['diterima'],
-                'status'           => $first['status'],
-                'petugas'          => '-',
-                'waktu_laporan'    => $first['waktu_laporan'],
+            $item_kategori = [
+                'no_laporan' => $first['no_laporan'],
+                'nama_pelapor' => $first['nama_pelapor'],
+                'nomor_telepon' => $first['nomor_telepon'],
+                'kategori' => $first['kategori'],
+                'diterima' => $first['diterima'],
+                'status' => $first['status'],
+                'petugas' => '-',
+                'waktu_laporan' => $first['waktu_laporan'],
                 'jumlah_panggilan' => $jumlah,
-                'dokumentasi'      => '-',
-                'keterangan'       => '-',
+                'dokumentasi' => '-',
+                'keterangan' => '-',
             ];
+
+            if (strtolower($item_kategori['kategori']) !== 'informasi') {
+                $prediksi = MachineLearningHelper::predictKategori($jumlah, $item_kategori['nomor_telepon']);
+                if ($prediksi === 'Prank' || $prediksi === 'Pengaduan') {
+                    $item_kategori['kategori'] = $prediksi;
+                }
+            }
+
+            return $item_kategori;
         });
 
         // Simpan ke DB
@@ -471,6 +493,14 @@ class PanggilanController extends Controller
         ]);
 
         $data = $request->except('dokumentasi');
+
+        // Otomatis Prediksi Kategori pake ML
+        if (strtolower($data['kategori']) !== 'informasi') {
+            $prediksi = MachineLearningHelper::predictKategori((int) $data['jumlah_panggilan'], $data['nomor_telepon']);
+            if ($prediksi === 'Prank' || $prediksi === 'Pengaduan') {
+                $data['kategori'] = $prediksi;
+            }
+        }
 
         if ($request->hasFile('dokumentasi')) {
             $file = $request->file('dokumentasi');

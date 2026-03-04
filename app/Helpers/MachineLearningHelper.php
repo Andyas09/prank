@@ -5,33 +5,39 @@ namespace App\Helpers;
 use App\Models\Panggilan;
 use Phpml\Classification\KNearestNeighbors;
 use Phpml\Classification\NaiveBayes;
-use Phpml\Exception\InvalidArgumentException;
 use Phpml\Classification\DecisionTree;
 use Phpml\Metric\Accuracy;
+use Phpml\CrossValidation\RandomSplit;
+use Phpml\Dataset\ArrayDataset;
 
 class MachineLearningHelper
 {
     /**
      * @param int $jumlah
-     * @param string $metode 'knn' | 'naive'
+     * @param string $nomor
+     * @param string $metode 'knn' | 'naive' | 'decisiontree'
      * @return string
      */
-    public static function predictKategori(int $jumlah, string $metode = 'knn'): string
+    public static function predictKategori(int $jumlah, string $nomor, string $metode = 'decisiontree'): string
     {
-        $data = Panggilan::whereIn('kategori', ['Prank', 'Pengaduan'])->get();
+        // Optmize: Get only required columns
+        $data = Panggilan::whereIn('kategori', ['Prank', 'Pengaduan'])
+            ->select('nomor_telepon', 'jumlah_panggilan', 'kategori')
+            ->get();
 
         if ($data->count() < 2) {
             return 'Data training tidak cukup';
         }
 
+        // Optimize: Calculate all frequencies at once using countBy
+        $frekuensiNomor = $data->countBy('nomor_telepon')->toArray();
+
         $samples = [];
         $labels = [];
 
         foreach ($data as $row) {
-            // Hitung frekuensi pelapor berdasarkan nomor telepon
-            $freq = Panggilan::where('nomor_telepon', $row->nomor_telepon)->count();
+            $freq = $frekuensiNomor[$row->nomor_telepon] ?? 1;
 
-            // Gunakan jumlah_panggilan dan frekuensi pelapor sebagai fitur
             $samples[] = [
                 (int) $row->jumlah_panggilan,
                 (int) $freq
@@ -42,19 +48,21 @@ class MachineLearningHelper
         try {
             $classifier = match (strtolower($metode)) {
                 'naive' => new NaiveBayes(),
-                default => new KNearestNeighbors(3),
+                'knn' => new KNearestNeighbors(3),
+                default => new DecisionTree(),
             };
 
             // Hitung frekuensi pelapor untuk input saat ini
-            $lastCaller = Panggilan::latest()->first()->nomor_telepon ?? '';
-            $freqCurrent = Panggilan::where('nomor_telepon', $lastCaller)->count();
+            $freqCurrent = Panggilan::where('nomor_telepon', $nomor)->count();
 
             $classifier->train($samples, $labels);
 
-            $result = $classifier->predict([[
-                intval($jumlah),
-                intval($freqCurrent)
-            ]]);
+            $result = $classifier->predict([
+                [
+                    intval($jumlah),
+                    intval($freqCurrent)
+                ]
+            ]);
 
             return is_array($result) ? (string) ($result[0] ?? 'Gagal: Kosong') : (string) $result;
         } catch (\Throwable $e) {
@@ -62,46 +70,12 @@ class MachineLearningHelper
         }
     }
 
-    // public static function evaluateNaiveBayes(): array
-    // {
-    //     $data = Panggilan::whereIn('kategori', ['Prank', 'Pengaduan'])->get();
-
-    //     if ($data->count() < 5) {
-    //         return ['akurasi' => 0, 'total' => 0, 'benar' => 0];
-    //     }
-
-    //     $samples = [];
-    //     $labels = [];
-
-    //     foreach ($data as $row) {
-    //         $freq = Panggilan::where('nomor_telepon', $row->nomor_telepon)->count();
-    //         $samples[] = [(int) $row->jumlah_panggilan, (int) $freq];
-    //         $labels[] = $row->kategori;
-    //     }
-
-    //     $total = count($samples);
-    //     $correct = 0;
-
-    //     $classifier = new NaiveBayes();
-    //     $classifier->train($samples, $labels);
-
-    //     foreach ($samples as $i => $sample) {
-    //         $predicted = $classifier->predict([$sample]);
-    //         if (is_array($predicted)) $predicted = $predicted[0] ?? 'X';
-
-    //         if ($predicted === $labels[$i]) {
-    //             $correct++;
-    //         }
-    //     }
-
-    //     $accuracy = round(($correct / $total) * 100, 2);
-
-    //     return ['akurasi' => $accuracy, 'total' => $total, 'benar' => $correct];
-    // }
-
     public static function evaluateDecisionTree(): array
     {
-        $data = Panggilan::whereIn('kategori', ['Prank', 'Pengaduan'])->get();
+        // Optmize: Get only required columns
+        $data = Panggilan::whereIn('kategori', ['Prank', 'Pengaduan'])
+            ->select('nomor_telepon', 'jumlah_panggilan', 'kategori')
+            ->get();
 
         if ($data->count() < 5) {
             return [
@@ -111,11 +85,14 @@ class MachineLearningHelper
             ];
         }
 
+        // Optimize: Calculate all frequencies at once using countBy
+        $frekuensiNomor = $data->countBy('nomor_telepon')->toArray();
+
         $samples = [];
         $labels = [];
 
         foreach ($data as $row) {
-            $freq = Panggilan::where('nomor_telepon', $row->nomor_telepon)->count();
+            $freq = $frekuensiNomor[$row->nomor_telepon] ?? 1;
 
             $samples[] = [
                 (int) $row->jumlah_panggilan,
@@ -124,18 +101,17 @@ class MachineLearningHelper
             $labels[] = $row->kategori;
         }
 
-        // Split 80% training, 20% testing
-        $splitIndex = (int) round(count($samples) * 0.8);
-        $trainSamples = array_slice($samples, 0, $splitIndex);
-        $trainLabels = array_slice($labels, 0, $splitIndex);
-        $testSamples = array_slice($samples, $splitIndex);
-        $testLabels = array_slice($labels, $splitIndex);
+        // Optimize: Use RandomSplit for unbiased evaluation
+        $dataset = new ArrayDataset($samples, $labels);
+        // Split 80% training, 20% testing randomly
+        $split = new RandomSplit($dataset, 0.2);
 
         // Train & Predict
         $classifier = new DecisionTree();
-        $classifier->train($trainSamples, $trainLabels);
+        $classifier->train($split->getTrainSamples(), $split->getTrainLabels());
 
-        $predicted = $classifier->predict($testSamples);
+        $predicted = $classifier->predict($split->getTestSamples());
+        $testLabels = $split->getTestLabels();
 
         // Hitung akurasi
         $akurasi = Accuracy::score($testLabels, $predicted);
@@ -157,25 +133,30 @@ class MachineLearningHelper
         ];
     }
 
-
     public static function predictDistribusiDecisionTree(): array
     {
-        $data = Panggilan::whereIn('kategori', ['Prank', 'Pengaduan'])->get();
+        // Optmize: Get only required columns
+        $data = Panggilan::whereIn('kategori', ['Prank', 'Pengaduan'])
+            ->select('nomor_telepon', 'jumlah_panggilan', 'kategori')
+            ->get();
 
         if ($data->count() < 2) {
             return ['Prank' => 0, 'Pengaduan' => 0];
         }
 
+        // Optimize: Calculate all frequencies at once
+        $frekuensiNomor = $data->countBy('nomor_telepon')->toArray();
+
         $samples = [];
         $labels = [];
 
         foreach ($data as $row) {
-            $freq = Panggilan::where('nomor_telepon', $row->nomor_telepon)->count();
+            $freq = $frekuensiNomor[$row->nomor_telepon] ?? 1;
             $samples[] = [(int) $row->jumlah_panggilan, (int) $freq];
             $labels[] = $row->kategori;
         }
 
-        $classifier = new \Phpml\Classification\DecisionTree();
+        $classifier = new DecisionTree();
 
         $classifier->train($samples, $labels);
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\PanggilanController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Middleware\CheckRole;
 
 // ========================
@@ -69,4 +70,9 @@ Route::middleware(['auth:admin', CheckRole::class . ':admin'])->group(function (
     // Hapus & Edit Laporan
     Route::put('/laporan/{id}', [PanggilanController::class, 'update']);
     Route::delete('/laporan/{id}', [PanggilanController::class, 'destroy']);
+
+    // Log Audit
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit_logs.index');
+    Route::get('/audit-logs/export/excel', [AuditLogController::class, 'exportExcel'])->name('audit_logs.export.excel');
+    Route::get('/audit-logs/export/pdf', [AuditLogController::class, 'exportPdf'])->name('audit_logs.export.pdf');
 });

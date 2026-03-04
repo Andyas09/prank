@@ -54,10 +54,9 @@ class HomeController extends Controller
         }
 
 
-        $jumlah = (int) $data->jumlah_panggilan;
-        $prediksiKNN = MachineLearningHelper::predictKategori($jumlah, 'knn');
-
         $nomor = $data->nomor_telepon;
+        $jumlah = (int) $data->jumlah_panggilan;
+        $prediksiKNN = MachineLearningHelper::predictKategori($jumlah, $nomor, 'knn');
         $frekuensiPelapor = Panggilan::where('nomor_telepon', $nomor)->count();
 
         // Data tren bulanan
@@ -87,9 +86,9 @@ class HomeController extends Controller
 
         foreach ($monthlyData as $item) {
             if ($item->kategori === 'Prank') {
-                $dataPrankBulanan[(int)$item->bulan] = $item->jumlah;
+                $dataPrankBulanan[(int) $item->bulan] = $item->jumlah;
             } elseif ($item->kategori === 'Pengaduan') {
-                $dataPengaduanBulanan[(int)$item->bulan] = $item->jumlah;
+                $dataPengaduanBulanan[(int) $item->bulan] = $item->jumlah;
             }
         }
 
@@ -145,7 +144,7 @@ class HomeController extends Controller
         $latest = Panggilan::orderByDesc('waktu_laporan')->first();
 
         $periode = $latest
-            ? \Carbon\Carbon::parse($latest->waktu_laporan)->translatedFormat('F Y') 
+            ? \Carbon\Carbon::parse($latest->waktu_laporan)->translatedFormat('F Y')
             : 'Tidak Ada Data';
 
 

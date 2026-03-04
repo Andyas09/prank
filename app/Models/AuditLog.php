@@ -14,4 +14,9 @@ class AuditLog extends Model
         'ip_address',
         'user_agent'
     ];
+
+    public function admin()
+    {
+        return $this->belongsTo(Admin::class, 'user_id');
+    }
 }
