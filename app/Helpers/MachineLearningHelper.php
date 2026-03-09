@@ -45,6 +45,12 @@ class MachineLearningHelper
             $labels[] = $row->kategori;
         }
 
+        // Handle case where only one distinct label exists (prevent algorithm splitting errors)
+        $uniqueLabels = array_unique($labels);
+        if (count($uniqueLabels) === 1) {
+            return array_values($uniqueLabels)[0];
+        }
+
         try {
             $classifier = match (strtolower($metode)) {
                 'naive' => new NaiveBayes(),
@@ -52,8 +58,10 @@ class MachineLearningHelper
                 default => new DecisionTree(),
             };
 
-            // Hitung frekuensi pelapor untuk input saat ini
-            $freqCurrent = Panggilan::where('nomor_telepon', $nomor)->count();
+            // Hitung frekuensi pelapor untuk input saat ini, dipfilter hanya kategori yang relevan
+            $freqCurrent = Panggilan::where('nomor_telepon', $nomor)
+                ->whereIn('kategori', ['Prank', 'Pengaduan'])
+                ->count();
 
             $classifier->train($samples, $labels);
 
@@ -99,6 +107,17 @@ class MachineLearningHelper
                 (int) $freq
             ];
             $labels[] = $row->kategori;
+        }
+
+        // Handle case where only one distinct label exists
+        // RandomSplit & Accuracy validation will behave unexpectedly otherwise
+        $uniqueLabels = array_unique($labels);
+        if (count($uniqueLabels) === 1) {
+            return [
+                'akurasi' => 1.0,
+                'benar' => count($labels),
+                'salah' => 0,
+            ];
         }
 
         // Optimize: Use RandomSplit for unbiased evaluation
@@ -154,6 +173,16 @@ class MachineLearningHelper
             $freq = $frekuensiNomor[$row->nomor_telepon] ?? 1;
             $samples[] = [(int) $row->jumlah_panggilan, (int) $freq];
             $labels[] = $row->kategori;
+        }
+
+        // Handle case where only one distinct label exists
+        $uniqueLabels = array_unique($labels);
+        if (count($uniqueLabels) === 1) {
+            $label = array_values($uniqueLabels)[0];
+            return [
+                'Prank' => $label === 'Prank' ? count($samples) : 0,
+                'Pengaduan' => $label === 'Pengaduan' ? count($samples) : 0
+            ];
         }
 
         $classifier = new DecisionTree();
